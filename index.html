@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>PLC Project (C) — WebAR Simulation</title>
+  <title>PLC Project (C) — Interactive 3D WebAR</title>
 
-  <!-- A-Frame + MindAR Image Tracking (Zero-App WebAR) -->
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
 
@@ -13,31 +12,42 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { overflow: hidden; background: #0f172a; color: #f8fafc; }
 
-    /* Top HUD status bar */
     #hud {
-      position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
-      z-index: 20; width: 92%; max-width: 440px;
-      background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(8px);
-      border: 1px solid rgba(148, 163, 184, 0.3); border-radius: 12px;
-      padding: 10px 14px; text-align: center;
+      position: fixed; top: 10px; left: 50%; transform: translateX(-50%);
+      z-index: 20; width: 94%; max-width: 440px;
+      background: rgba(15, 23, 42, 0.86); backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 12px;
+      padding: 9px 12px; text-align: center;
     }
-    #hud h1 { font-size: 0.95rem; font-weight: 700; color: #ffffff; }
-    #status { font-size: 0.8rem; color: #38bdf8; margin-top: 4px; }
+    #hud h1 { font-size: 0.92rem; font-weight: 700; color: #fff; }
+    #status { font-size: 0.78rem; color: #38bdf8; margin-top: 3px; }
+    #io-strip {
+      display: flex; justify-content: center; gap: 6px; flex-wrap: wrap;
+      margin-top: 6px; font-size: 0.7rem; font-family: monospace;
+    }
+    .tag {
+      padding: 2px 6px; border-radius: 4px; background: #1e293b;
+      color: #94a3b8; border: 1px solid #334155;
+    }
+    .tag.on { background: #14532d; color: #4ade80; border-color: #22c55e; }
+    .tag.err { background: #7f1d1d; color: #fca5a5; border-color: #ef4444; }
 
-    /* Bottom controls */
     #controls {
-      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
-      z-index: 20; display: flex; gap: 10px;
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+      z-index: 20; display: flex; gap: 7px; flex-wrap: wrap; justify-content: center;
+      width: 96%; max-width: 460px;
     }
     .btn {
-      border: none; border-radius: 999px; padding: 10px 16px;
-      font-size: 0.85rem; font-weight: 600; cursor: pointer;
+      border: none; border-radius: 999px; padding: 9px 13px;
+      font-size: 0.8rem; font-weight: 700; cursor: pointer;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
     }
-    #btn-play { background: #22c55e; color: #052e16; display: none; }
+    #btn-pb1 { background: #22c55e; color: #052e16; }
+    #btn-pb2 { background: #f59e0b; color: #451a03; }
+    #btn-estop { background: #ef4444; color: #ffffff; }
+    #btn-estop.latched { background: #7f1d1d; outline: 2px solid #fca5a5; }
     #btn-fallback { background: #1e293b; color: #f8fafc; border: 1px solid #475569; }
 
-    /* Initial tap overlay (unlocks video autoplay on iOS Safari) */
     #start-overlay {
       position: fixed; inset: 0; z-index: 30;
       background: rgba(15, 23, 42, 0.94);
@@ -45,10 +55,9 @@
       gap: 14px; padding: 24px; text-align: center;
     }
     #start-overlay h2 { font-size: 1.25rem; }
-    #start-overlay p { font-size: 0.9rem; color: #cbd5e1; max-width: 340px; line-height: 1.45; }
-    #btn-start { background: #2563eb; color: #ffffff; padding: 12px 26px; font-size: 0.95rem; }
+    #start-overlay p { font-size: 0.9rem; color: #cbd5e1; max-width: 350px; line-height: 1.45; }
+    #btn-start { background: #2563eb; color: #fff; padding: 12px 26px; font-size: 0.95rem; }
 
-    /* Fallback 2D video modal */
     #fallback-modal {
       position: fixed; inset: 0; z-index: 40;
       background: rgba(2, 6, 23, 0.96);
@@ -59,145 +68,452 @@
       width: 100%; max-width: 720px; border-radius: 10px;
       border: 1px solid #334155; background: #000;
     }
-    #btn-close-fallback { background: #ef4444; color: #ffffff; }
   </style>
 </head>
 <body>
 
-  <!-- Tap-to-Start Screen (required for reliable mobile video playback) -->
   <div id="start-overlay">
-    <h2>PLC Project (C) — WebAR Demo</h2>
-    <p>Automated Rotary Pick-and-Place Robot (Factory I/O + OpenPLC v4). Point your camera at the printed 3D cell figure to play the live simulation.</p>
-    <button id="btn-start" class="btn">Start AR Camera</button>
-    <button id="btn-start-fallback" class="btn" style="background:#334155;color:#fff;">Watch Video Without Camera</button>
+    <h2>PLC Project (C) — 3D WebAR Cell</h2>
+    <p>Point your camera at the printed Factory I/O figure to spawn a live, interactive 3D rotary pick-and-place robot controlled by your 11-rung OpenPLC logic.</p>
+    <button id="btn-start" class="btn">Launch 3D AR Camera</button>
+    <button id="btn-start-fallback" class="btn" style="background:#334155;color:#fff;">Watch 2D Video Fallback</button>
   </div>
 
-  <!-- Live AR HUD -->
   <div id="hud">
-    <h1>Project (C): Rotary Pick-and-Place</h1>
-    <div id="status">Point camera at the printed 3D Factory I/O figure</div>
+    <h1>Project (C): 3D Rotary Pick-and-Place</h1>
+    <div id="status">Point camera at the printed Factory I/O figure</div>
+    <div id="io-strip">
+      <span id="t-m0" class="tag">M0</span>
+      <span id="t-ls1" class="tag">LS1</span>
+      <span id="t-ls2" class="tag">LS2</span>
+      <span id="t-ph1" class="tag">PH1</span>
+      <span id="t-sol3" class="tag">SOL3</span>
+      <span id="t-home" class="tag">HOME</span>
+      <span id="t-es" class="tag">E-STOP</span>
+    </div>
   </div>
 
   <div id="controls">
-    <button id="btn-play" class="btn">Pause Video</button>
-    <button id="btn-fallback" class="btn">Watch Video Fallback</button>
+    <button id="btn-pb1" class="btn">PB1 Start</button>
+    <button id="btn-pb2" class="btn">PB2 Home</button>
+    <button id="btn-estop" class="btn">E-Stop</button>
+    <button id="btn-fallback" class="btn">2D Video</button>
   </div>
 
-  <!-- Fallback Video Player Modal -->
   <div id="fallback-modal">
-    <h2 style="font-size:1.05rem;">Project (C) — Split-Screen Simulation Demo</h2>
+    <h2 style="font-size:1.05rem;">Project (C) — Split-Screen Simulation Video</h2>
     <video id="fallbackVideo" src="./demo.mp4" controls playsinline webkit-playsinline></video>
-    <button id="btn-close-fallback" class="btn">Back to AR Camera</button>
+    <button id="btn-close-fallback" class="btn" style="background:#ef4444;color:#fff;">Back to 3D AR</button>
   </div>
 
-  <!-- MindAR A-Frame Scene (16:9 video plane: width=1, height=0.5625) -->
   <a-scene
-    mindar-image="imageTargetSrc: ./targets.mind; autoStart: false; uiScanning: yes;"
+    mindar-image="imageTargetSrc: ./targets.mind; autoStart: false; uiScanning: yes; filterMinCF: 0.0001; filterBeta: 0.001;"
     color-space="sRGB"
-    renderer="colorManagement: true, physicallyCorrectLights"
+    renderer="colorManagement: true, physicallyCorrectLights: true, antialias: true"
     vr-mode-ui="enabled: false"
     device-orientation-permission-ui="enabled: false"
   >
-    <a-assets>
-      <video
-        id="simVideo"
-        src="./demo.mp4"
-        preload="auto"
-        loop
-        muted
-        playsinline
-        webkit-playsinline
-        crossorigin="anonymous"
-      ></video>
-    </a-assets>
-
     <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
+    <!-- Scene Lights -->
+    <a-light type="ambient" color="#ffffff" intensity="0.85"></a-light>
+    <a-light type="directional" color="#ffffff" intensity="0.95" position="1.5 3 2"></a-light>
+
     <a-entity id="target-entity" mindar-image-target="targetIndex: 0">
-      <a-video
-        src="#simVideo"
-        position="0 0 0.01"
-        width="1"
-        height="0.5625"
-        rotation="0 0 0"
-      ></a-video>
+      <!-- Rotate +90 deg on X so local +Y points straight UP out of the paper -->
+      <a-entity id="cell-root" rotation="90 0 0" position="0 -0.02 0.01" scale="0.21 0.21 0.21">
+        <!-- Rotate -45 deg on Y to match the exact L-layout angle of target.png -->
+        <a-entity id="factory-cell" rotation="0 -45 0" position="-0.55 0 -0.55" plc-sim>
+
+          <!-- Industrial Base Pad -->
+          <a-box position="1.15 -0.02 1.15" width="3.5" height="0.04" depth="3.5" color="#1e293b" opacity="0.85"></a-box>
+          <a-box position="1.15 0.005 1.15" width="3.35" height="0.01" depth="3.35" color="#334155"></a-box>
+
+          <!-- ================= CONVEYOR A (Feed, along +Z, 90 deg CW) ================= -->
+          <a-entity id="conv-a">
+            <!-- Belt & Rails -->
+            <a-box position="0 0.42 1.65" width="0.44" height="0.08" depth="1.95" color="#0f172a"></a-box>
+            <a-box position="-0.24 0.46 1.65" width="0.04" height="0.12" depth="1.95" color="#e2e8f0"></a-box>
+            <a-box position="0.24 0.46 1.65" width="0.04" height="0.12" depth="1.95" color="#e2e8f0"></a-box>
+            <!-- Legs -->
+            <a-box position="-0.20 0.20 0.85" width="0.06" height="0.40" depth="0.06" color="#cbd5e1"></a-box>
+            <a-box position="0.20 0.20 0.85" width="0.06" height="0.40" depth="0.06" color="#cbd5e1"></a-box>
+            <a-box position="-0.20 0.20 2.45" width="0.06" height="0.40" depth="0.06" color="#cbd5e1"></a-box>
+            <a-box position="0.20 0.20 2.45" width="0.06" height="0.40" depth="0.06" color="#cbd5e1"></a-box>
+            <!-- Emitter marker -->
+            <a-box position="0 0.56 2.52" width="0.14" height="0.14" depth="0.14" color="#22c55e" opacity="0.7"></a-box>
+            <!-- PH1 Sensor Post & Laser Beam -->
+            <a-cylinder position="-0.36 0.36 1.05" radius="0.03" height="0.72" color="#64748b"></a-cylinder>
+            <a-box id="led-ph1" position="-0.36 0.56 1.05" width="0.07" height="0.07" depth="0.07" color="#ef4444"></a-box>
+            <a-cylinder position="0 0.56 1.05" rotation="0 0 90" radius="0.008" height="0.65" color="#ef4444" opacity="0.65"></a-cylinder>
+            <!-- LS1 Sensor Post -->
+            <a-cylinder position="-0.38 0.62 1.05" radius="0.03" height="1.24" color="#94a3b8"></a-cylinder>
+            <a-box id="led-ls1" position="-0.38 1.24 1.05" width="0.08" height="0.08" depth="0.08" color="#3b82f6"></a-box>
+          </a-entity>
+
+          <!-- ================= CONVEYOR B (Discharge, along +X, 0 deg Home) ================= -->
+          <a-entity id="conv-b">
+            <a-box position="1.65 0.42 0" width="1.95" height="0.08" depth="0.44" color="#0f172a"></a-box>
+            <a-box position="1.65 0.46 -0.24" width="1.95" height="0.12" depth="0.04" color="#e2e8f0"></a-box>
+            <a-box position="1.65 0.46 0.24" width="1.95" height="0.12" depth="0.04" color="#e2e8f0"></a-box>
+            <!-- Legs -->
+            <a-box position="0.85 0.20 -0.20" width="0.06" height="0.40" depth="0.06" color="#cbd5e1"></a-box>
+            <a-box position="0.85 0.20 0.20" width="0.06" height="0.40" depth="0.06" color="#cbd5e1"></a-box>
+            <a-box position="2.45 0.20 -0.20" width="0.06" height="0.40" depth="0.06" color="#cbd5e1"></a-box>
+            <a-box position="2.45 0.20 0.20" width="0.06" height="0.40" depth="0.06" color="#cbd5e1"></a-box>
+            <!-- Remover marker -->
+            <a-box position="2.52 0.56 0" width="0.14" height="0.14" depth="0.14" color="#f97316" opacity="0.7"></a-box>
+            <!-- LS2 Sensor Post -->
+            <a-cylinder position="1.05 0.62 -0.38" radius="0.03" height="1.24" color="#94a3b8"></a-cylinder>
+            <a-box id="led-ls2" position="1.05 1.24 -0.38" width="0.08" height="0.08" depth="0.08" color="#3b82f6"></a-box>
+          </a-entity>
+
+          <!-- ================= TWO-AXIS PICK & PLACE ROBOT (Origin 0,0,0) ================= -->
+          <a-entity id="robot-base">
+            <a-box position="0 0.04 0" width="0.34" height="0.08" depth="0.34" color="#334155"></a-box>
+            <a-box position="0 0.68 0" width="0.16" height="1.28" depth="0.16" color="#1e293b"></a-box>
+          </a-entity>
+
+          <!-- Rotary Arm Pivot (0 deg = +X Conv B, -90 deg = +Z Conv A) -->
+          <a-entity id="arm-pivot" position="0 1.26 0" rotation="0 0 0">
+            <!-- Red Motor Housing -->
+            <a-box position="0.06 0 0" width="0.36" height="0.22" depth="0.22" color="#b91c1c"></a-box>
+            <!-- Horizontal X Rail -->
+            <a-box position="0.42 0 0" width="1.18" height="0.09" depth="0.09" color="#94a3b8"></a-box>
+
+            <!-- X-Axis Carriage (slides x = 0.62 parked -> 1.05 X_Long extended) -->
+            <a-entity id="x-carriage" position="0.62 0 0">
+              <a-box position="0 -0.02 0" width="0.18" height="0.34" depth="0.18" color="#991b1b"></a-box>
+
+              <!-- Z-Axis Vertical Rod (slides y = 0 up -> -0.31 Z_Pick down) -->
+              <a-entity id="z-rod" position="0 0 0">
+                <a-cylinder position="0 0.05 0" radius="0.032" height="0.72" color="#e2e8f0"></a-cylinder>
+                <!-- Suction Gripper Cup -->
+                <a-cylinder id="gripper-cup" position="0 -0.32 0" radius="0.075" height="0.05" color="#0f172a"></a-cylinder>
+                <!-- Held Box (visible while SOL3 = 1) -->
+                <a-box id="held-box" visible="false" position="0 -0.435 0" width="0.26" height="0.18" depth="0.24" color="#d97706"></a-box>
+              </a-entity>
+            </a-entity>
+          </a-entity>
+
+          <!-- ================= SWITCHBOARD CABINET ================= -->
+          <a-entity id="switchboard" position="1.05 0 1.05" rotation="0 45 0">
+            <a-cylinder position="0 0.34 0" radius="0.04" height="0.68" color="#64748b"></a-cylinder>
+            <a-box position="0 0.80 0" width="0.38" height="0.46" depth="0.18" color="#f1f5f9"></a-box>
+            <!-- Live Panel Indicator Lights -->
+            <a-sphere id="lamp-start" position="-0.09 0.92 0.10" radius="0.032" color="#14532d"></a-sphere>
+            <a-sphere id="lamp-stop" position="0.09 0.92 0.10" radius="0.032" color="#ef4444"></a-sphere>
+            <a-sphere id="lamp-estop" position="0 0.72 0.10" radius="0.038" color="#450a0a"></a-sphere>
+          </a-entity>
+
+          <!-- ================= DYNAMIC BOXES ================= -->
+          <!-- Box on Conveyor A -->
+          <a-box id="box-a" position="0 0.55 1.85" width="0.26" height="0.18" depth="0.24" color="#d97706"></a-box>
+          <!-- Queue Box on Conveyor A -->
+          <a-box id="box-a2" position="0 0.55 2.35" width="0.26" height="0.18" depth="0.24" color="#b45309"></a-box>
+          <!-- Discharge Box Pool on Conveyor B -->
+          <a-box id="box-b0" visible="false" position="1.05 0.55 0" width="0.26" height="0.18" depth="0.24" color="#d97706"></a-box>
+          <a-box id="box-b1" visible="false" position="1.05 0.55 0" width="0.26" height="0.18" depth="0.24" color="#d97706"></a-box>
+
+        </a-entity>
+      </a-entity>
     </a-entity>
   </a-scene>
 
   <script>
+    // Shared PLC Control Interface
+    const PLC = {
+      m0: false,
+      homing: false,
+      eStop: false,
+      autoStarted: false,
+      start() {
+        if (!this.eStop && !this.homing) this.m0 = true;
+      },
+      stopHome() {
+        if (this.m0 && !this.eStop) {
+          this.homing = true;
+          this.m0 = false;
+        }
+      },
+      toggleEStop() {
+        this.eStop = !this.eStop;
+        if (this.eStop) {
+          this.m0 = false;
+          this.homing = false;
+        }
+      }
+    };
+
+    // Custom A-Frame Component running your 11-Rung Project (C) Logic
+    AFRAME.registerComponent("plc-sim", {
+      init() {
+        this.armPivot = document.getElementById("arm-pivot");
+        this.xCarriage = document.getElementById("x-carriage");
+        this.zRod = document.getElementById("z-rod");
+        this.heldBox = document.getElementById("held-box");
+        this.gripperCup = document.getElementById("gripper-cup");
+
+        this.boxA = document.getElementById("box-a");
+        this.boxA2 = document.getElementById("box-a2");
+        this.boxesB = [
+          { el: document.getElementById("box-b0"), active: false, x: 1.05, y: 0.55, vy: 0 },
+          { el: document.getElementById("box-b1"), active: false, x: 1.05, y: 0.55, vy: 0 }
+        ];
+        this.nextB = 0;
+
+        // Visual LEDs & Lamps
+        this.ledPh1 = document.getElementById("led-ph1");
+        this.ledLs1 = document.getElementById("led-ls1");
+        this.ledLs2 = document.getElementById("led-ls2");
+        this.lampStart = document.getElementById("lamp-start");
+        this.lampStop = document.getElementById("lamp-stop");
+        this.lampEstop = document.getElementById("lamp-estop");
+
+        // HUD Tags
+        this.tM0 = document.getElementById("t-m0");
+        this.tLs1 = document.getElementById("t-ls1");
+        this.tLs2 = document.getElementById("t-ls2");
+        this.tPh1 = document.getElementById("t-ph1");
+        this.tSol3 = document.getElementById("t-sol3");
+        this.tHome = document.getElementById("t-home");
+        this.tEs = document.getElementById("t-es");
+
+        // Kinematics state
+        this.armAngle = 0;      // 0 deg = Conv B (LS2), -90 deg = Conv A (LS1)
+        this.xPos = 0.62;       // 0.62 parked -> 1.05 X_Long
+        this.zPos = 0.0;        // 0.0 up -> -0.31 Z_Pick down
+        this.sol3 = false;
+        this.boxAZ = 1.65;
+        this.boxAVisible = true;
+
+        // Timers (seconds)
+        this.rotateDelay = 0;
+        this.liftDelay = 0;
+        this.homeDelay = 0;
+      },
+
+      spawnBoxB() {
+        const b = this.boxesB[this.nextB];
+        this.nextB = (this.nextB + 1) % this.boxesB.length;
+        b.active = true;
+        b.x = 1.05;
+        b.y = 0.82; // drops smoothly from retracted height onto Conv B (y=0.55)
+        b.vy = 0;
+        b.el.setAttribute("visible", true);
+        b.el.setAttribute("position", `${b.x} ${b.y} 0`);
+      },
+
+      tick(time, dtMs) {
+        const dt = Math.min(dtMs / 1000, 0.05);
+
+        const ls1 = Math.abs(this.armAngle + 90) < 1.2 && this.xPos > 0.98;
+        const ls2 = Math.abs(this.armAngle) < 1.2 && this.xPos > 0.98;
+        const ph1 = this.boxAVisible && this.boxAZ <= 1.06;
+
+        // Update Conveyor B falling/riding boxes whenever not E-Stopped
+        for (const b of this.boxesB) {
+          if (!b.active) continue;
+          if (!PLC.eStop) {
+            if (b.y > 0.55) {
+              b.vy -= 4.5 * dt;
+              b.y = Math.max(0.55, b.y + b.vy * dt);
+            } else if (PLC.m0) {
+              b.x += 0.55 * dt;
+              if (b.x > 2.42) {
+                b.active = false;
+                b.el.setAttribute("visible", false);
+              }
+            }
+          }
+          b.el.setAttribute("position", `${b.x.toFixed(3)} ${b.y.toFixed(3)} 0`);
+        }
+
+        // ---- STATE MACHINE (11-Rung Equivalent) ----
+        if (PLC.eStop) {
+          // Instant freeze on Emergency Stop (no homing)
+          this.rotateDelay = 0;
+          this.liftDelay = 0;
+          this.homeDelay = 0;
+        } else if (PLC.homing) {
+          // Stop-to-Home: release grip, retract Z, keep X_Long out until LS2, rotate CCW, then retract X
+          if (this.sol3) {
+            this.sol3 = false;
+            this.heldBox.setAttribute("visible", false);
+            if (ls2) this.spawnBoxB();
+          }
+          this.zPos = Math.min(0.0, this.zPos + 0.55 * dt);
+          this.xPos = Math.min(1.05, this.xPos + 0.65 * dt);
+
+          if (this.zPos >= -0.01) {
+            this.homeDelay += dt;
+            if (this.homeDelay >= 0.45) {
+              this.armAngle = Math.min(0, this.armAngle + 70 * dt);
+            }
+          }
+          if (Math.abs(this.armAngle) < 0.8) {
+            this.armAngle = 0;
+            this.homeDelay = 0;
+            PLC.homing = false;
+          }
+        } else if (PLC.m0) {
+          // Normal Auto Cycle
+          this.xPos = Math.min(1.05, this.xPos + 0.65 * dt);
+
+          // Feed Conveyor A (Rung 8: M0 & !PH1 & LS1 & !SOL3)
+          if (!this.boxAVisible) {
+            this.boxAZ = 2.30;
+            this.boxAVisible = true;
+            this.boxA.setAttribute("visible", true);
+          }
+          if (!ph1 && ls1 && !this.sol3) {
+            this.boxAZ = Math.max(1.05, this.boxAZ - 0.62 * dt);
+          }
+          // Keep queue box trailing behind
+          const qz = Math.min(2.38, Math.max(1.65, this.boxAZ + 0.58));
+          this.boxA.setAttribute("position", `0 0.55 ${this.boxAZ.toFixed(3)}`);
+          this.boxA2.setAttribute("position", `0 0.55 ${qz.toFixed(3)}`);
+
+          // Rotate CW to Conv A (Rung 7: M0 & !LS1 & !SOL3 -> TON1 -> SOL1)
+          if (!ls1 && !this.sol3 && this.xPos >= 1.03) {
+            this.rotateDelay += dt;
+            if (this.rotateDelay >= 0.55) {
+              this.armAngle = Math.max(-90, this.armAngle - 70 * dt);
+            }
+          } else {
+            this.rotateDelay = 0;
+          }
+
+          // Z-Axis Pick Down (Rung 9: M0 & LS1 & PH1 & !SOL3)
+          if (ls1 && ph1 && !this.sol3) {
+            this.zPos = Math.max(-0.31, this.zPos - 0.55 * dt);
+            if (this.zPos <= -0.305) {
+              // Rung 10: Grab & Latch SOL3
+              this.sol3 = true;
+              this.boxAVisible = false;
+              this.boxA.setAttribute("visible", false);
+              this.heldBox.setAttribute("visible", true);
+              this.liftDelay = 0;
+            }
+          } else {
+            // Retract Z up
+            this.zPos = Math.min(0.0, this.zPos + 0.55 * dt);
+          }
+
+          // Rotate CCW to Conv B (Rung 11: M0 & SOL3 -> TON2 -> SOL2)
+          if (this.sol3 && !ls2) {
+            this.liftDelay += dt;
+            if (this.liftDelay >= 0.65) {
+              this.armAngle = Math.min(0, this.armAngle + 70 * dt);
+            }
+          } else if (this.sol3 && ls2) {
+            // Drop box at Conveyor B
+            this.sol3 = false;
+            this.heldBox.setAttribute("visible", false);
+            this.spawnBoxB();
+            this.liftDelay = 0;
+          }
+        } else {
+          // Idle / Parked Home: retract Z and X_Long
+          this.zPos = Math.min(0.0, this.zPos + 0.55 * dt);
+          this.xPos = Math.max(0.62, this.xPos - 0.65 * dt);
+          this.rotateDelay = 0;
+          this.liftDelay = 0;
+        }
+
+        // Apply 3D transforms
+        this.armPivot.setAttribute("rotation", `0 ${this.armAngle.toFixed(2)} 0`);
+        this.xCarriage.setAttribute("position", `${this.xPos.toFixed(3)} 0 0`);
+        this.zRod.setAttribute("position", `0 ${this.zPos.toFixed(3)} 0`);
+        this.gripperCup.setAttribute("color", this.sol3 ? "#22c55e" : "#0f172a");
+
+        // Update 3D sensor LEDs & switchboard lamps
+        this.ledPh1.setAttribute("color", ph1 ? "#22c55e" : "#ef4444");
+        this.ledLs1.setAttribute("color", ls1 ? "#22c55e" : "#3b82f6");
+        this.ledLs2.setAttribute("color", ls2 ? "#22c55e" : "#3b82f6");
+        this.lampStart.setAttribute("color", PLC.m0 ? "#22c55e" : "#14532d");
+        this.lampStop.setAttribute("color", !PLC.m0 ? "#ef4444" : "#450a0a");
+        this.lampEstop.setAttribute("color", PLC.eStop ? "#ff2222" : "#450a0a");
+
+        // Update HUD status chips
+        this.tM0.className = PLC.m0 ? "tag on" : "tag";
+        this.tLs1.className = ls1 ? "tag on" : "tag";
+        this.tLs2.className = ls2 ? "tag on" : "tag";
+        this.tPh1.className = ph1 ? "tag on" : "tag";
+        this.tSol3.className = this.sol3 ? "tag on" : "tag";
+        this.tHome.className = PLC.homing ? "tag on" : "tag";
+        this.tEs.className = PLC.eStop ? "tag err" : "tag";
+      }
+    });
+
+    // Wire UI & MindAR Events
     const sceneEl = document.querySelector("a-scene");
     const targetEntity = document.getElementById("target-entity");
-    const simVideo = document.getElementById("simVideo");
-    const fallbackVideo = document.getElementById("fallbackVideo");
     const statusEl = document.getElementById("status");
     const startOverlay = document.getElementById("start-overlay");
     const fallbackModal = document.getElementById("fallback-modal");
-    const btnStart = document.getElementById("btn-start");
-    const btnStartFallback = document.getElementById("btn-start-fallback");
-    const btnPlay = document.getElementById("btn-play");
-    const btnFallback = document.getElementById("btn-fallback");
-    const btnCloseFallback = document.getElementById("btn-close-fallback");
+    const fallbackVideo = document.getElementById("fallbackVideo");
+    const btnEstop = document.getElementById("btn-estop");
 
-    // Unlock video element and start MindAR on user gesture
-    btnStart.addEventListener("click", async () => {
+    document.getElementById("btn-start").addEventListener("click", () => {
       startOverlay.style.display = "none";
-      try {
-        await simVideo.play();
-        simVideo.pause();
-      } catch (e) {
-        console.warn("Video preload gesture skipped:", e);
-      }
       const arSystem = sceneEl.systems["mindar-image-system"];
-      if (arSystem) {
-        arSystem.start();
+      if (arSystem) arSystem.start();
+    });
+
+    document.getElementById("btn-pb1").addEventListener("click", () => {
+      PLC.start();
+      updateStatusText();
+    });
+    document.getElementById("btn-pb2").addEventListener("click", () => {
+      PLC.stopHome();
+      updateStatusText();
+    });
+    btnEstop.addEventListener("click", () => {
+      PLC.toggleEStop();
+      btnEstop.classList.toggle("latched", PLC.eStop);
+      btnEstop.textContent = PLC.eStop ? "Release E-Stop" : "E-Stop";
+      updateStatusText();
+    });
+
+    function updateStatusText() {
+      if (PLC.eStop) {
+        statusEl.textContent = "EMERGENCY STOP ACTIVE — PB1 Locked Out";
+        statusEl.style.color = "#f87171";
+      } else if (PLC.homing) {
+        statusEl.textContent = "Homing to Conveyor B (LS2)...";
+        statusEl.style.color = "#fbbf24";
+      } else if (PLC.m0) {
+        statusEl.textContent = "3D Cell Running — Tap PB2 or E-Stop to test";
+        statusEl.style.color = "#4ade80";
+      } else {
+        statusEl.textContent = "3D Cell Stopped — Tap PB1 Start to run";
+        statusEl.style.color = "#38bdf8";
       }
-    });
+    }
 
-    // Handle AR camera permission failure cleanly
-    sceneEl.addEventListener("arError", () => {
-      statusEl.textContent = "Camera unavailable — tap Watch Video Fallback below";
-      statusEl.style.color = "#f87171";
-    });
-
-    // Lock / unlock simulation playback on printed figure detection
     targetEntity.addEventListener("targetFound", () => {
-      statusEl.textContent = "Target Locked — Live Simulation Playing";
-      statusEl.style.color = "#4ade80";
-      btnPlay.style.display = "inline-block";
-      btnPlay.textContent = "Pause Video";
-      simVideo.play().catch(() => {
-        btnPlay.textContent = "Tap to Play Video";
-      });
+      if (!PLC.autoStarted && !PLC.eStop) {
+        PLC.autoStarted = true;
+        PLC.start();
+      }
+      updateStatusText();
     });
 
     targetEntity.addEventListener("targetLost", () => {
-      statusEl.textContent = "Point camera at the printed 3D Factory I/O figure";
+      statusEl.textContent = "Point camera at the printed Factory I/O figure";
       statusEl.style.color = "#38bdf8";
-      btnPlay.style.display = "none";
-      simVideo.pause();
     });
 
-    // Manual Play/Pause toggle inside AR view
-    btnPlay.addEventListener("click", () => {
-      if (simVideo.paused) {
-        simVideo.play();
-        btnPlay.textContent = "Pause Video";
-      } else {
-        simVideo.pause();
-        btnPlay.textContent = "Play Video";
-      }
-    });
-
-    // Fallback 2D video player controls
+    // 2D Video Fallback Controls
     function openFallback() {
       startOverlay.style.display = "none";
-      simVideo.pause();
       fallbackModal.style.display = "flex";
       fallbackVideo.play().catch(() => {});
     }
-    btnFallback.addEventListener("click", openFallback);
-    btnStartFallback.addEventListener("click", openFallback);
-    btnCloseFallback.addEventListener("click", () => {
+    document.getElementById("btn-fallback").addEventListener("click", openFallback);
+    document.getElementById("btn-start-fallback").addEventListener("click", openFallback);
+    document.getElementById("btn-close-fallback").addEventListener("click", () => {
       fallbackVideo.pause();
       fallbackModal.style.display = "none";
     });
