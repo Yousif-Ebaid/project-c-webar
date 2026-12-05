@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>PLC Project (C) — 3D Hologram HMI</title>
+  <title>PLC Project (C) — 3D PBR Digital Twin</title>
 
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
@@ -13,27 +13,40 @@
     html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; color: #f8fafc; }
 
     #hud {
-      position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
-      z-index: 20; width: 92%; max-width: 440px;
-      background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(10px);
-      border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 12px;
-      padding: 10px 14px; text-align: center;
+      position: fixed; top: 10px; left: 50%; transform: translateX(-50%);
+      z-index: 20; width: 94%; max-width: 440px;
+      background: rgba(15, 23, 42, 0.84); backdrop-filter: blur(10px);
+      border: 1px solid rgba(148, 163, 184, 0.32); border-radius: 12px;
+      padding: 8px 12px; text-align: center;
     }
-    #hud h1 { font-size: 0.92rem; font-weight: 700; letter-spacing: 0.02em; color: #fff; }
-    #status { font-size: 0.78rem; color: #38bdf8; margin-top: 3px; }
+    #hud h1 { font-size: 0.9rem; font-weight: 700; color: #fff; }
+    #status { font-size: 0.76rem; color: #38bdf8; margin-top: 2px; }
+    #io-strip {
+      display: flex; justify-content: center; gap: 5px; flex-wrap: wrap;
+      margin-top: 6px; font-size: 0.68rem; font-family: monospace;
+    }
+    .tag {
+      padding: 2px 6px; border-radius: 4px; background: #1e293b;
+      color: #94a3b8; border: 1px solid #334155;
+    }
+    .tag.on { background: #14532d; color: #4ade80; border-color: #22c55e; }
+    .tag.err { background: #7f1d1d; color: #fca5a5; border-color: #ef4444; }
 
     #controls {
-      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
-      z-index: 20; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
-      width: 94%; max-width: 440px;
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+      z-index: 20; display: flex; gap: 6px; flex-wrap: wrap; justify-content: center;
+      width: 96%; max-width: 470px;
     }
     .btn {
-      border: none; border-radius: 999px; padding: 9px 14px;
-      font-size: 0.8rem; font-weight: 700; cursor: pointer;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+      border: none; border-radius: 999px; padding: 8px 12px;
+      font-size: 0.78rem; font-weight: 700; cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
     }
-    #btn-play { background: #22c55e; color: #052e16; display: none; }
-    #btn-tilt { background: #0284c7; color: #ffffff; display: none; }
+    #btn-pb1 { background: #22c55e; color: #052e16; }
+    #btn-pb2 { background: #f59e0b; color: #451a03; }
+    #btn-estop { background: #ef4444; color: #ffffff; }
+    #btn-estop.latched { background: #7f1d1d; outline: 2px solid #fca5a5; }
+    #btn-view { background: #0284c7; color: #ffffff; }
     #btn-fallback { background: #1e293b; color: #f8fafc; border: 1px solid #475569; }
 
     #start-overlay {
@@ -42,9 +55,9 @@
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       gap: 14px; padding: 24px; text-align: center;
     }
-    #start-overlay h2 { font-size: 1.25rem; color: #f8fafc; }
-    #start-overlay p { font-size: 0.88rem; color: #cbd5e1; max-width: 340px; line-height: 1.5; }
-    #btn-start { background: #0284c7; color: #fff; padding: 12px 28px; font-size: 0.95rem; }
+    #start-overlay h2 { font-size: 1.25rem; }
+    #start-overlay p { font-size: 0.88rem; color: #cbd5e1; max-width: 340px; line-height: 1.45; }
+    #btn-start { background: #0284c7; color: #fff; padding: 12px 26px; font-size: 0.94rem; }
 
     #fallback-modal {
       position: fixed; inset: 0; z-index: 40;
@@ -61,224 +74,775 @@
 <body>
 
   <div id="start-overlay">
-    <h2>PLC Project (C) — 3D Hologram HMI</h2>
-    <p>Point your camera at the printed Factory I/O figure to project a floating 3D Digital Twin HMI console playing your live Factory I/O + OpenPLC v4 simulation.</p>
-    <button id="btn-start" class="btn">Launch 3D Hologram AR</button>
-    <button id="btn-start-fallback" class="btn" style="background:#334155;color:#fff;">Watch 2D Video Fallback</button>
+    <h2>PLC Project (C) — 3D PBR Digital Twin</h2>
+    <p>Point your camera at the Factory I/O figure to spawn a metallic 3D pick-and-place cell with scrolling conveyors, live sensors, and interactive OpenPLC controls.</p>
+    <button id="btn-start" class="btn">Launch 3D PBR AR</button>
+    <button id="btn-start-fallback" class="btn" style="background:#334155;color:#fff;">Watch 2D Video</button>
   </div>
 
   <div id="hud">
-    <h1>Project (C): Rotary Pick-and-Place HMI</h1>
+    <h1>Project (C): Rotary Pick-and-Place Twin</h1>
     <div id="status">Tap Launch to start AR camera</div>
+    <div id="io-strip">
+      <span id="t-m0" class="tag">M0</span>
+      <span id="t-ls1" class="tag">LS1</span>
+      <span id="t-ls2" class="tag">LS2</span>
+      <span id="t-ph1" class="tag">PH1</span>
+      <span id="t-sol3" class="tag">SOL3</span>
+      <span id="t-home" class="tag">HOME</span>
+      <span id="t-es" class="tag">E-STOP</span>
+    </div>
   </div>
 
   <div id="controls">
-    <button id="btn-play" class="btn">Pause</button>
-    <button id="btn-tilt" class="btn">Desk Stand: 35°</button>
-    <button id="btn-fallback" class="btn">2D Fallback</button>
+    <button id="btn-pb1" class="btn">PB1 Start</button>
+    <button id="btn-pb2" class="btn">PB2 Home</button>
+    <button id="btn-estop" class="btn">E-Stop</button>
+    <button id="btn-view" class="btn">Desk Mode: 90°</button>
+    <button id="btn-fallback" class="btn">2D Video</button>
   </div>
 
   <div id="fallback-modal">
-    <h2 style="font-size:1.05rem;">Project (C) — Split-Screen Simulation</h2>
-    <video id="fallbackVideo" src="./demo.mp4" controls playsinline webkit-playsinline></video>
-    <button id="btn-close-fallback" class="btn" style="background:#ef4444;color:#fff;">Back to AR</button>
+    <h2 style="font-size:1.05rem;">Project (C) — Factory I/O + OpenPLC Video</h2>
+    <video id="fallbackVideo" data-src="./demo.mp4" controls playsinline webkit-playsinline preload="none"></video>
+    <button id="btn-close-fallback" class="btn" style="background:#ef4444;color:#fff;">Back to 3D AR</button>
   </div>
 
   <a-scene
-    mindar-image="imageTargetSrc: ./targets.mind; autoStart: false; uiScanning: yes; filterMinCF: 0.0005; filterBeta: 0.002;"
+    mindar-image="imageTargetSrc: ./targets.mind; autoStart: false; uiScanning: yes; filterMinCF: 0.0004; filterBeta: 0.0015;"
     color-space="sRGB"
     renderer="alpha: true; colorManagement: true; antialias: true"
     xr-mode-ui="enabled: false"
     vr-mode-ui="enabled: false"
     device-orientation-permission-ui="enabled: false"
   >
-    <a-assets timeout="1500">
-      <video
-        id="simVideo"
-        src="./demo.mp4"
-        preload="metadata"
-        loop
-        muted
-        playsinline
-        webkit-playsinline
-        crossorigin="anonymous"
-      ></video>
-    </a-assets>
-
     <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
-    <a-light type="ambient" color="#e2e8f0" intensity="0.9"></a-light>
-    <a-light type="directional" color="#ffffff" intensity="1.0" position="1 2 3"></a-light>
-    <a-light type="point" color="#38bdf8" intensity="0.8" position="0 0 0.4"></a-light>
-
     <a-entity id="target-entity" mindar-image-target="targetIndex: 0">
-
-      <!-- Paper-Level Glowing Target Lock Brackets -->
-      <a-entity id="base-frame" position="0 0 0.005">
-        <a-box position="-0.44 0.285 0" width="0.14" height="0.012" depth="0.006" material="color:#38bdf8; emissive:#38bdf8; emissiveIntensity:0.9"></a-box>
-        <a-box position="-0.505 0.22 0" width="0.012" height="0.14" depth="0.006" material="color:#38bdf8; emissive:#38bdf8; emissiveIntensity:0.9"></a-box>
-        <a-box position="0.44 0.285 0" width="0.14" height="0.012" depth="0.006" material="color:#38bdf8; emissive:#38bdf8; emissiveIntensity:0.9"></a-box>
-        <a-box position="0.505 0.22 0" width="0.012" height="0.14" depth="0.006" material="color:#38bdf8; emissive:#38bdf8; emissiveIntensity:0.9"></a-box>
-        <a-box position="-0.44 -0.285 0" width="0.14" height="0.012" depth="0.006" material="color:#38bdf8; emissive:#38bdf8; emissiveIntensity:0.9"></a-box>
-        <a-box position="-0.505 -0.22 0" width="0.012" height="0.14" depth="0.006" material="color:#38bdf8; emissive:#38bdf8; emissiveIntensity:0.9"></a-box>
-        <a-box position="0.44 -0.285 0" width="0.14" height="0.012" depth="0.006" material="color:#38bdf8; emissive:#38bdf8; emissiveIntensity:0.9"></a-box>
-        <a-box position="0.505 -0.22 0" width="0.012" height="0.14" depth="0.006" material="color:#38bdf8; emissive:#38bdf8; emissiveIntensity:0.9"></a-box>
-      </a-entity>
-
-      <!-- Holographic Corner Projection Beams -->
-      <a-entity id="holo-beams">
-        <a-cylinder position="-0.48 0.26 0.075" rotation="90 0 0" radius="0.004" height="0.14" material="color:#38bdf8; emissive:#38bdf8; opacity:0.55; transparent:true"></a-cylinder>
-        <a-cylinder position="0.48 0.26 0.075" rotation="90 0 0" radius="0.004" height="0.14" material="color:#38bdf8; emissive:#38bdf8; opacity:0.55; transparent:true"></a-cylinder>
-        <a-cylinder position="-0.48 -0.26 0.075" rotation="90 0 0" radius="0.004" height="0.14" material="color:#38bdf8; emissive:#38bdf8; opacity:0.55; transparent:true"></a-cylinder>
-        <a-cylinder position="0.48 -0.26 0.075" rotation="90 0 0" radius="0.004" height="0.14" material="color:#38bdf8; emissive:#38bdf8; opacity:0.55; transparent:true"></a-cylinder>
-      </a-entity>
-
-      <!-- Floating 3D Metallic HMI Console Deck -->
-      <a-entity id="hmi-deck" position="0 0 0.16" rotation="0 0 0">
-        <a-box position="0 0 0" width="1.06" height="0.61" depth="0.026"
-               material="color:#0f172a; metalness:0.65; roughness:0.28"></a-box>
-        <a-box position="0 0 -0.003" width="1.076" height="0.626" depth="0.012"
-               material="color:#0284c7; emissive:#38bdf8; emissiveIntensity:0.65"></a-box>
-
-        <a-video src="#simVideo" position="-0.015 0 0.015" width="0.96" height="0.54"></a-video>
-
-        <a-sphere position="0.495 0.14 0.015" radius="0.011" material="color:#22c55e; emissive:#22c55e; emissiveIntensity:1.1"></a-sphere>
-        <a-sphere position="0.495 0.07 0.015" radius="0.011" material="color:#38bdf8; emissive:#38bdf8; emissiveIntensity:1.0"></a-sphere>
-        <a-sphere position="0.495 0.00 0.015" radius="0.011" material="color:#f59e0b; emissive:#f59e0b; emissiveIntensity:0.9"></a-sphere>
-
-        <a-entity position="0 0.365 0.055">
-          <a-box width="0.88" height="0.085" depth="0.008"
-                 material="color:#0f172a; opacity:0.86; transparent:true"></a-box>
-          <a-box position="0 -0.044 0" width="0.88" height="0.006" depth="0.010"
-                 material="color:#38bdf8; emissive:#38bdf8; emissiveIntensity:0.9"></a-box>
-          <a-text value="PROJECT (C)  |  ROTARY PICK-AND-PLACE DIGITAL TWIN"
-                  align="center" color="#f8fafc" width="0.84" position="0 0.003 0.007"></a-text>
-        </a-entity>
-
-        <a-entity position="-0.27 -0.37 0.055">
-          <a-box width="0.48" height="0.095" depth="0.008"
-                 material="color:#0f172a; opacity:0.86; transparent:true"></a-box>
-          <a-box position="-0.238 0 0" width="0.008" height="0.095" depth="0.010"
-                 material="color:#22c55e; emissive:#22c55e; emissiveIntensity:0.9"></a-box>
-          <a-text value="OPENPLC v4  |  11 RUNGS\nMODBUS TCP/IP  PORT 502"
-                  align="center" color="#e2e8f0" width="0.58" position="0.005 0 0.007"></a-text>
-        </a-entity>
-
-        <a-entity position="0.27 -0.37 0.055">
-          <a-box width="0.48" height="0.095" depth="0.008"
-                 material="color:#0f172a; opacity:0.86; transparent:true"></a-box>
-          <a-box position="0.238 0 0" width="0.008" height="0.095" depth="0.010"
-                 material="color:#38bdf8; emissive:#38bdf8; emissiveIntensity:0.9"></a-box>
-          <a-text value="7 INPUTS (%IX0.0-0.6)\n10 OUTPUTS (%QX0.0-1.1)"
-                  align="center" color="#e2e8f0" width="0.58" position="-0.005 0 0.007"></a-text>
-        </a-entity>
+      <!-- Default 38 deg X-tilt gives a crisp Factory I/O 3/4 view on vertical monitors -->
+      <a-entity id="cell-root" position="0 -0.02 0.06" rotation="38 0 0" scale="0.25 0.25 0.25">
+        <a-entity id="factory-cell" position="0 -0.45 -1.1" rotation="0 -45 0" pbr-factory-twin></a-entity>
       </a-entity>
     </a-entity>
   </a-scene>
 
   <script>
+    const PLC = {
+      m0: false,
+      homing: false,
+      eStop: false,
+      autoStarted: false,
+      start() {
+        if (!this.eStop && !this.homing) this.m0 = true;
+      },
+      stopHome() {
+        if (this.m0 && !this.eStop) {
+          this.homing = true;
+          this.m0 = false;
+        }
+      },
+      toggleEStop() {
+        this.eStop = !this.eStop;
+        if (this.eStop) {
+          this.m0 = false;
+          this.homing = false;
+        }
+      }
+    };
+
+    // --- Procedural Canvas PBR Texture Generators (0 KB download, instant load) ---
+    function makeBeltTexture() {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 256;
+      const g = c.getContext("2d");
+      g.fillStyle = "#1b1f24";
+      g.fillRect(0, 0, 256, 256);
+      // Rubber micro-grain
+      for (let i = 0; i < 1400; i++) {
+        const v = 22 + Math.floor(Math.random() * 18);
+        g.fillStyle = `rgb(${v},${v + 2},${v + 5})`;
+        g.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
+      }
+      // Transverse conveyor grip ribs + edge wear tracks
+      for (let y = 0; y < 256; y += 32) {
+        g.fillStyle = "#2b313a";
+        g.fillRect(10, y, 236, 5);
+        g.fillStyle = "#101317";
+        g.fillRect(10, y + 5, 236, 2);
+      }
+      g.fillStyle = "rgba(255,255,255,0.06)";
+      g.fillRect(0, 0, 12, 256);
+      g.fillRect(244, 0, 12, 256);
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(1, 5);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function makeTSlotTexture() {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 128;
+      const g = c.getContext("2d");
+      const grad = g.createLinearGradient(0, 0, 0, 128);
+      grad.addColorStop(0, "#eef2f6");
+      grad.addColorStop(0.5, "#cfd8e3");
+      grad.addColorStop(1, "#e2e8f0");
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 256, 128);
+      // Dual industrial T-slot grooves
+      for (const y of [34, 82]) {
+        g.fillStyle = "#334155";
+        g.fillRect(0, y, 256, 14);
+        g.fillStyle = "#0f172a";
+        g.fillRect(0, y + 3, 256, 8);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.ClampToEdgeWrapping;
+      tex.repeat.set(4, 1);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function makeCardboardTextures() {
+      // Side texture with barcode label & handling marks
+      const sideC = document.createElement("canvas");
+      sideC.width = 256; sideC.height = 256;
+      const sg = sideC.getContext("2d");
+      sg.fillStyle = "#c99663";
+      sg.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 600; i++) {
+        sg.fillStyle = i % 2 ? "rgba(92,58,28,0.08)" : "rgba(255,235,205,0.08)";
+        sg.fillRect(Math.random() * 256, Math.random() * 256, 18, 2);
+      }
+      sg.strokeStyle = "#8a5c30";
+      sg.lineWidth = 4;
+      sg.strokeRect(4, 4, 248, 248);
+      // White shipping label + barcode
+      sg.fillStyle = "#f8fafc";
+      sg.fillRect(150, 24, 84, 58);
+      sg.fillStyle = "#1e293b";
+      for (let x = 158; x < 226; x += 5) {
+        sg.fillRect(x, 42, (x % 3 === 0) ? 3 : 1.5, 30);
+      }
+      sg.fillRect(158, 30, 52, 5);
+      // Handling icons bottom-left
+      sg.fillStyle = "#3b2310";
+      sg.fillRect(22, 198, 22, 26);
+      sg.fillRect(52, 198, 22, 26);
+      sg.fillRect(82, 198, 22, 26);
+
+      // Top texture with center flap seam + glossy packing tape
+      const topC = document.createElement("canvas");
+      topC.width = 256; topC.height = 256;
+      const tg = topC.getContext("2d");
+      tg.fillStyle = "#d19f6b";
+      tg.fillRect(0, 0, 256, 256);
+      tg.strokeStyle = "#8a5c30";
+      tg.lineWidth = 4;
+      tg.strokeRect(4, 4, 248, 248);
+      tg.fillStyle = "#7c4e24";
+      tg.fillRect(0, 126, 256, 4);
+      // Translucent kraft tape strip
+      tg.fillStyle = "rgba(245, 222, 179, 0.55)";
+      tg.fillRect(0, 108, 256, 40);
+
+      const sideTex = new THREE.CanvasTexture(sideC);
+      const topTex = new THREE.CanvasTexture(topC);
+      sideTex.colorSpace = THREE.SRGBColorSpace;
+      topTex.colorSpace = THREE.SRGBColorSpace;
+      return { sideTex, topTex };
+    }
+
+    function makePanelFaceTexture() {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 320;
+      const g = c.getContext("2d");
+      g.fillStyle = "#e2e8f0";
+      g.fillRect(0, 0, 256, 320);
+      g.strokeStyle = "#64748b";
+      g.lineWidth = 8;
+      g.strokeRect(6, 6, 244, 308);
+      // Engraved nameplate header
+      g.fillStyle = "#0f172a";
+      g.fillRect(28, 20, 200, 32);
+      g.fillStyle = "#f8fafc";
+      g.font = "bold 17px monospace";
+      g.textAlign = "center";
+      g.fillText("PROJECT (C) PLC", 128, 42);
+      // Button tags
+      g.fillStyle = "#1e293b";
+      g.font = "bold 13px sans-serif";
+      g.fillText("PB1 START", 76, 134);
+      g.fillText("PB2 STOP", 180, 134);
+      // Yellow E-Stop safety ring
+      g.fillStyle = "#facc15";
+      g.beginPath(); g.arc(128, 232, 34, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = "#0f172a"; g.lineWidth = 3; g.stroke();
+      g.fillStyle = "#0f172a";
+      g.font = "bold 11px sans-serif";
+      g.fillText("E-STOP", 128, 282);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    // Procedural Studio Environment Map so PBR metals gleam realistically
+    function applyStudioEnv(sceneEl) {
+      const renderer = sceneEl.renderer;
+      if (!renderer) return;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.12;
+
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const envScene = new THREE.Scene();
+      envScene.background = new THREE.Color(0x283244);
+
+      const addPanel = (w, h, pos, rot, color) => {
+        const m = new THREE.Mesh(
+          new THREE.PlaneGeometry(w, h),
+          new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide })
+        );
+        m.position.set(...pos);
+        m.rotation.set(...rot);
+        envScene.add(m);
+      };
+      // Overhead softbox, warm side fill, cool rim panel
+      addPanel(10, 10, [0, 6, 0], [Math.PI / 2, 0, 0], 0xffffff);
+      addPanel(8, 5, [6, 2, 3], [0, -Math.PI / 2, 0], 0xfff3e0);
+      addPanel(8, 5, [-6, 2, -2], [0, Math.PI / 2, 0], 0xbae6fd);
+      addPanel(10, 10, [0, -5, 0], [-Math.PI / 2, 0, 0], 0x475569);
+
+      const envRT = pmrem.fromScene(envScene, 0.04);
+      sceneEl.object3D.environment = envRT.texture;
+      pmrem.dispose();
+    }
+
+    AFRAME.registerComponent("pbr-factory-twin", {
+      init() {
+        const root = this.el.object3D;
+        applyStudioEnv(this.el.sceneEl);
+
+        // --- Lights Attached to Cell (shadows follow marker cleanly) ---
+        const hemi = new THREE.HemisphereLight(0xf8fafc, 0x334155, 0.95);
+        root.add(hemi);
+
+        const dir = new THREE.DirectionalLight(0xffffff, 1.5);
+        dir.position.set(2.4, 4.2, 2.8);
+        dir.castShadow = true;
+        dir.shadow.mapSize.set(1024, 1024);
+        dir.shadow.camera.near = 0.5;
+        dir.shadow.camera.far = 10;
+        const d = 2.6;
+        dir.shadow.camera.left = -d; dir.shadow.camera.right = d;
+        dir.shadow.camera.top = d; dir.shadow.camera.bottom = -d;
+        dir.shadow.bias = -0.001;
+        dir.target.position.set(1.0, 0.4, 1.0);
+        root.add(dir);
+        root.add(dir.target);
+
+        // --- Transparent Shadow-Catching Floor (NO ugly solid dark slab!) ---
+        const shadowFloor = new THREE.Mesh(
+          new THREE.PlaneGeometry(6.5, 6.5),
+          new THREE.ShadowMaterial({ opacity: 0.36 })
+        );
+        shadowFloor.rotation.x = -Math.PI / 2;
+        shadowFloor.position.set(1.1, 0, 1.1);
+        shadowFloor.receiveShadow = true;
+        root.add(shadowFloor);
+
+        // --- Shared PBR Materials ---
+        this.beltATex = makeBeltTexture();
+        this.beltBTex = makeBeltTexture();
+        const tSlotTex = makeTSlotTexture();
+        const { sideTex, topTex } = makeCardboardTextures();
+
+        const mSteelDark = new THREE.MeshStandardMaterial({ color: 0x262c34, metalness: 0.72, roughness: 0.34 });
+        const mAlum      = new THREE.MeshStandardMaterial({ color: 0xdbe4ee, metalness: 0.78, roughness: 0.26 });
+        const mTSlot     = new THREE.MeshStandardMaterial({ map: tSlotTex, metalness: 0.55, roughness: 0.32 });
+        const mChrome    = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, metalness: 0.95, roughness: 0.12 });
+        const mRedPowder = new THREE.MeshStandardMaterial({ color: 0xb91c1c, metalness: 0.32, roughness: 0.28 });
+        const mRedDark   = new THREE.MeshStandardMaterial({ color: 0x881313, metalness: 0.38, roughness: 0.30 });
+        const mMotorBlue = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, metalness: 0.55, roughness: 0.35 });
+        const mRubber    = new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.05, roughness: 0.85 });
+
+        const boxSideMat = new THREE.MeshStandardMaterial({ map: sideTex, roughness: 0.82, metalness: 0.02 });
+        const boxTopMat  = new THREE.MeshStandardMaterial({ map: topTex, roughness: 0.72, metalness: 0.04 });
+        const boxMats    = [boxSideMat, boxSideMat, boxTopMat, boxSideMat, boxSideMat, boxSideMat];
+
+        const addMesh = (parent, geo, mat, pos, rot) => {
+          const mesh = new THREE.Mesh(geo, mat);
+          mesh.position.set(...pos);
+          if (rot) mesh.rotation.set(...rot);
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
+          parent.add(mesh);
+          return mesh;
+        };
+
+        // --- Detailed Industrial Conveyor Builder (built along +Z: z = 0.68..2.66) ---
+        const buildConveyor = (beltTex, zoneColor) => {
+          const g = new THREE.Group();
+          const L = 1.98, zMid = 1.67;
+
+          // Under-bed frame
+          addMesh(g, new THREE.BoxGeometry(0.44, 0.07, L), mSteelDark, [0, 0.43, zMid]);
+          // Scrolling rubber belt top surface (y = 0.475)
+          const beltMat = new THREE.MeshStandardMaterial({ map: beltTex, roughness: 0.78, metalness: 0.08 });
+          const belt = new THREE.Mesh(new THREE.PlaneGeometry(0.43, L - 0.04), beltMat);
+          belt.rotation.x = -Math.PI / 2;
+          belt.position.set(0, 0.476, zMid);
+          belt.receiveShadow = true;
+          g.add(belt);
+
+          // Brushed T-slot aluminum side rails
+          addMesh(g, new THREE.BoxGeometry(0.045, 0.125, L + 0.04), mTSlot, [-0.245, 0.46, zMid]);
+          addMesh(g, new THREE.BoxGeometry(0.045, 0.125, L + 0.04), mTSlot, [ 0.245, 0.46, zMid]);
+
+          // Steel drive & idler end rollers
+          addMesh(g, new THREE.CylinderGeometry(0.042, 0.042, 0.45, 18), mChrome, [0, 0.435, zMid - L / 2], [0, 0, Math.PI / 2]);
+          addMesh(g, new THREE.CylinderGeometry(0.042, 0.042, 0.45, 18), mChrome, [0, 0.435, zMid + L / 2], [0, 0, Math.PI / 2]);
+
+          // H-frame extruded legs + crossbars + rubber leveling feet
+          for (const zLeg of [0.92, 2.42]) {
+            addMesh(g, new THREE.BoxGeometry(0.055, 0.40, 0.055), mAlum, [-0.21, 0.21, zLeg]);
+            addMesh(g, new THREE.BoxGeometry(0.055, 0.40, 0.055), mAlum, [ 0.21, 0.21, zLeg]);
+            addMesh(g, new THREE.BoxGeometry(0.42, 0.04, 0.04), mAlum, [0, 0.14, zLeg]);
+            addMesh(g, new THREE.CylinderGeometry(0.036, 0.042, 0.024, 12), mRubber, [-0.21, 0.012, zLeg]);
+            addMesh(g, new THREE.CylinderGeometry(0.036, 0.042, 0.024, 12), mRubber, [ 0.21, 0.012, zLeg]);
+          }
+
+          // Side-mounted electric gearmotor with gearbox block
+          addMesh(g, new THREE.BoxGeometry(0.11, 0.12, 0.12), mSteelDark, [-0.31, 0.41, 2.52]);
+          addMesh(g, new THREE.CylinderGeometry(0.068, 0.068, 0.22, 16), mMotorBlue, [-0.31, 0.41, 2.34], [Math.PI / 2, 0, 0]);
+
+          // Subtle Factory I/O wireframe Emitter/Remover zone indicator
+          const zoneEdges = new THREE.EdgesGeometry(new THREE.BoxGeometry(0.48, 0.28, 0.42));
+          const zoneWire = new THREE.LineSegments(
+            zoneEdges,
+            new THREE.LineBasicMaterial({ color: zoneColor, transparent: true, opacity: 0.75 })
+          );
+          zoneWire.position.set(0, 0.62, 2.46);
+          g.add(zoneWire);
+
+          return g;
+        };
+
+        // Conveyor A (Feed, along +Z) & Conveyor B (Discharge, rotated +90 deg -> along +X)
+        root.add(buildConveyor(this.beltATex, 0x22c55e));
+        const convB = buildConveyor(this.beltBTex, 0xf97316);
+        convB.rotation.y = Math.PI / 2;
+        root.add(convB);
+
+        // --- Sensor Posts & Laser Beams (PH1, LS1, LS2) ---
+        const buildSensorPost = (x, z, height, ledY, beamDir) => {
+          const g = new THREE.Group();
+          g.position.set(x, 0, z);
+          addMesh(g, new THREE.BoxGeometry(0.12, 0.024, 0.12), mSteelDark, [0, 0.012, 0]);
+          addMesh(g, new THREE.BoxGeometry(0.045, height, 0.045), mAlum, [0, height / 2, 0]);
+          // Sensor housing
+          addMesh(g, new THREE.BoxGeometry(0.08, 0.08, 0.08), mSteelDark, [0, ledY, 0]);
+          const ledMat = new THREE.MeshStandardMaterial({ color: 0x3b82f6, emissive: 0x3b82f6, emissiveIntensity: 1.4 });
+          const led = new THREE.Mesh(new THREE.SphereGeometry(0.026, 12, 12), ledMat);
+          led.position.set(0, ledY + 0.048, 0);
+          g.add(led);
+
+          let beam = null;
+          if (beamDir) {
+            const beamMat = new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.55 });
+            beam = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.66, 8), beamMat);
+            if (beamDir === "x") {
+              beam.rotation.z = Math.PI / 2;
+              beam.position.set(0.35, ledY, 0);
+            } else {
+              beam.rotation.x = Math.PI / 2;
+              beam.position.set(0, ledY, 0.35);
+            }
+            g.add(beam);
+          }
+          root.add(g);
+          return { ledMat, beam };
+        };
+
+        this.ph1Vis = buildSensorPost(-0.36, 1.05, 0.72, 0.58, "x");
+        this.ls1Vis = buildSensorPost(-0.42, 1.05, 1.32, 1.24, null);
+        this.ls2Vis = buildSensorPost(1.05, -0.42, 1.32, 1.24, null);
+
+        // --- Two-Axis Pick & Place Robot (Factory I/O Crimson & Gunmetal Style) ---
+        // Bolted baseplate + heavy vertical column
+        addMesh(root, new THREE.BoxGeometry(0.38, 0.045, 0.38), mSteelDark, [0, 0.0225, 0]);
+        for (const [bx, bz] of [[-0.14,-0.14],[0.14,-0.14],[-0.14,0.14],[0.14,0.14]]) {
+          addMesh(root, new THREE.CylinderGeometry(0.018, 0.018, 0.06, 8), mChrome, [bx, 0.035, bz]);
+        }
+        addMesh(root, new THREE.BoxGeometry(0.17, 1.26, 0.17), mSteelDark, [0, 0.66, 0]);
+        addMesh(root, new THREE.CylinderGeometry(0.115, 0.125, 0.09, 20), mAlum, [0, 1.28, 0]);
+
+        // Rotary Arm Pivot (0 deg = +X Conv B, -90 deg = +Z Conv A)
+        this.armPivot = new THREE.Group();
+        this.armPivot.position.set(0, 1.32, 0);
+        root.add(this.armPivot);
+
+        // Crimson rotary motor housing + rear servo cylinder
+        addMesh(this.armPivot, new THREE.BoxGeometry(0.34, 0.23, 0.23), mRedPowder, [0.02, 0, 0]);
+        addMesh(this.armPivot, new THREE.CylinderGeometry(0.075, 0.075, 0.18, 16), mSteelDark, [-0.21, 0, 0], [0, 0, Math.PI / 2]);
+
+        // Dual chrome linear guide rods + aluminum central X-beam
+        addMesh(this.armPivot, new THREE.BoxGeometry(1.36, 0.085, 0.065), mAlum, [0.54, 0, 0]);
+        addMesh(this.armPivot, new THREE.CylinderGeometry(0.018, 0.018, 1.36, 12), mChrome, [0.54,  0.062, 0], [0, 0, Math.PI / 2]);
+        addMesh(this.armPivot, new THREE.CylinderGeometry(0.018, 0.018, 1.36, 12), mChrome, [0.54, -0.062, 0], [0, 0, Math.PI / 2]);
+        addMesh(this.armPivot, new THREE.BoxGeometry(0.04, 0.17, 0.12), mSteelDark, [1.22, 0, 0]);
+
+        // Sliding X-Carriage (x = 0.62 parked -> 1.05 X_Long extended)
+        this.xCarriage = new THREE.Group();
+        this.xCarriage.position.set(0.62, 0, 0);
+        this.armPivot.add(this.xCarriage);
+
+        addMesh(this.xCarriage, new THREE.BoxGeometry(0.20, 0.36, 0.20), mRedDark, [0, -0.02, 0]);
+        addMesh(this.xCarriage, new THREE.BoxGeometry(0.21, 0.04, 0.21), mSteelDark, [0,  0.16, 0]);
+        addMesh(this.xCarriage, new THREE.BoxGeometry(0.21, 0.04, 0.21), mSteelDark, [0, -0.20, 0]);
+
+        // Sliding Z-Rod + Pneumatic Cylinder + Suction Cup (y = 0 up -> -0.32 down)
+        this.zRod = new THREE.Group();
+        this.xCarriage.add(this.zRod);
+
+        // Main central stainless rod + twin guide rods + top bridge cap
+        addMesh(this.zRod, new THREE.CylinderGeometry(0.028, 0.028, 0.78, 14), mChrome, [0, 0.09, 0]);
+        addMesh(this.zRod, new THREE.CylinderGeometry(0.013, 0.013, 0.74, 10), mChrome, [0, 0.09,  0.065]);
+        addMesh(this.zRod, new THREE.CylinderGeometry(0.013, 0.013, 0.74, 10), mChrome, [0, 0.09, -0.065]);
+        addMesh(this.zRod, new THREE.BoxGeometry(0.08, 0.035, 0.17), mSteelDark, [0, 0.47, 0]);
+        // Gripper manifold & suction cup (bottom at y = -0.325)
+        addMesh(this.zRod, new THREE.BoxGeometry(0.11, 0.045, 0.11), mAlum, [0, -0.275, 0]);
+        this.cupMat = new THREE.MeshStandardMaterial({ color: 0x111827, emissive: 0x000000, roughness: 0.65 });
+        addMesh(this.zRod, new THREE.CylinderGeometry(0.055, 0.085, 0.045, 18), this.cupMat, [0, -0.305, 0]);
+
+        // Held Cardboard Box attached under suction cup (visible while SOL3 = 1)
+        this.heldBox = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.20, 0.26), boxMats);
+        this.heldBox.position.set(0, -0.425, 0);
+        this.heldBox.castShadow = true;
+        this.heldBox.visible = false;
+        this.zRod.add(this.heldBox);
+
+        // --- Industrial Switchboard Cabinet (Front-Center) ---
+        const panel = new THREE.Group();
+        panel.position.set(1.06, 0, 1.06);
+        panel.rotation.y = Math.PI / 4;
+        addMesh(panel, new THREE.BoxGeometry(0.18, 0.03, 0.18), mSteelDark, [0, 0.015, 0]);
+        addMesh(panel, new THREE.CylinderGeometry(0.042, 0.042, 0.68, 16), mAlum, [0, 0.35, 0]);
+        const faceTex = makePanelFaceTexture();
+        const panelSide = new THREE.MeshStandardMaterial({ color: 0xdbe2ea, metalness: 0.35, roughness: 0.42 });
+        const panelFront = new THREE.MeshStandardMaterial({ map: faceTex, metalness: 0.2, roughness: 0.45 });
+        const cab = new THREE.Mesh(
+          new THREE.BoxGeometry(0.40, 0.50, 0.20),
+          [panelSide, panelSide, panelSide, panelSide, panelFront, panelSide]
+        );
+        cab.position.set(0, 0.84, 0);
+        cab.castShadow = true;
+        panel.add(cab);
+
+        // Protruding 3D lamps & mushroom E-Stop
+        this.lampStartMat = new THREE.MeshStandardMaterial({ color: 0x14532d, emissive: 0x22c55e, emissiveIntensity: 0.0 });
+        this.lampStopMat  = new THREE.MeshStandardMaterial({ color: 0x7f1d1d, emissive: 0xef4444, emissiveIntensity: 1.3 });
+        this.lampEstopMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, emissive: 0xff1111, emissiveIntensity: 0.0 });
+        addMesh(panel, new THREE.CylinderGeometry(0.028, 0.028, 0.024, 16), this.lampStartMat, [-0.08, 0.94, 0.105], [Math.PI / 2, 0, 0]);
+        addMesh(panel, new THREE.CylinderGeometry(0.028, 0.028, 0.024, 16), this.lampStopMat,  [ 0.08, 0.94, 0.105], [Math.PI / 2, 0, 0]);
+        addMesh(panel, new THREE.CylinderGeometry(0.036, 0.026, 0.042, 18), this.lampEstopMat, [ 0.00, 0.73, 0.115], [Math.PI / 2, 0, 0]);
+        root.add(panel);
+
+        // --- Dynamic Cardboard Boxes ---
+        const makeBox = (pos, visible = true) => {
+          const b = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.20, 0.26), boxMats);
+          b.position.set(...pos);
+          b.castShadow = true;
+          b.receiveShadow = true;
+          b.visible = visible;
+          root.add(b);
+          return b;
+        };
+        this.boxA  = makeBox([0, 0.575, 1.75], true);
+        this.boxA2 = makeBox([0, 0.575, 2.38], true);
+        this.boxesB = [
+          { mesh: makeBox([1.05, 0.575, 0], false), active: false, x: 1.05, y: 0.575, vy: 0 },
+          { mesh: makeBox([1.05, 0.575, 0], false), active: false, x: 1.05, y: 0.575, vy: 0 }
+        ];
+        this.nextB = 0;
+
+        // HUD Tags
+        this.tM0   = document.getElementById("t-m0");
+        this.tLs1  = document.getElementById("t-ls1");
+        this.tLs2  = document.getElementById("t-ls2");
+        this.tPh1  = document.getElementById("t-ph1");
+        this.tSol3 = document.getElementById("t-sol3");
+        this.tHome = document.getElementById("t-home");
+        this.tEs   = document.getElementById("t-es");
+
+        // Kinematics & Timers
+        this.armAngle = 0;      // 0 = Conv B, -PI/2 = Conv A
+        this.xPos = 0.62;       // 0.62 parked -> 1.05 X_Long
+        this.zPos = 0.0;        // 0.0 up -> -0.32 Z_Pick down
+        this.sol3 = false;
+        this.boxAZ = 1.75;
+        this.boxAVisible = true;
+        this.rotateDelay = 0;
+        this.liftDelay = 0;
+        this.homeDelay = 0;
+      },
+
+      spawnBoxB() {
+        const b = this.boxesB[this.nextB];
+        this.nextB = (this.nextB + 1) % this.boxesB.length;
+        b.active = true;
+        b.x = 1.05;
+        b.y = 0.895;
+        b.vy = 0;
+        b.mesh.visible = true;
+        b.mesh.position.set(b.x, b.y, 0);
+      },
+
+      tick(time, dtMs) {
+        const dt = Math.min(dtMs / 1000, 0.05);
+        const HALF_PI = Math.PI / 2;
+
+        const ls1 = Math.abs(this.armAngle + HALF_PI) < 0.025 && this.xPos > 0.99;
+        const ls2 = Math.abs(this.armAngle) < 0.025 && this.xPos > 0.99;
+        const ph1 = this.boxAVisible && this.boxAZ <= 1.06;
+
+        let convARunning = false;
+        const convBRunning = PLC.m0 && !PLC.eStop;
+
+        // Conveyor B boxes + scrolling belt
+        if (convBRunning) this.beltBTex.offset.y += 1.35 * dt;
+        for (const b of this.boxesB) {
+          if (!b.active) continue;
+          if (!PLC.eStop) {
+            if (b.y > 0.575) {
+              b.vy -= 4.8 * dt;
+              b.y = Math.max(0.575, b.y + b.vy * dt);
+            } else if (PLC.m0) {
+              b.x += 0.54 * dt;
+              if (b.x > 2.46) {
+                b.active = false;
+                b.mesh.visible = false;
+              }
+            }
+          }
+          b.mesh.position.set(b.x, b.y, 0);
+        }
+
+        // ---- 11-Rung OpenPLC Logic ----
+        if (PLC.eStop) {
+          this.rotateDelay = 0;
+          this.liftDelay = 0;
+          this.homeDelay = 0;
+        } else if (PLC.homing) {
+          if (this.sol3) {
+            this.sol3 = false;
+            this.heldBox.visible = false;
+            if (ls2) this.spawnBoxB();
+          }
+          this.zPos = Math.min(0.0, this.zPos + 0.58 * dt);
+          this.xPos = Math.min(1.05, this.xPos + 0.68 * dt);
+          if (this.zPos >= -0.01) {
+            this.homeDelay += dt;
+            if (this.homeDelay >= 0.45) {
+              this.armAngle = Math.min(0, this.armAngle + 1.35 * dt);
+            }
+          }
+          if (Math.abs(this.armAngle) < 0.018) {
+            this.armAngle = 0;
+            this.homeDelay = 0;
+            PLC.homing = false;
+          }
+        } else if (PLC.m0) {
+          this.xPos = Math.min(1.05, this.xPos + 0.68 * dt);
+
+          if (!this.boxAVisible) {
+            this.boxAZ = 2.38;
+            this.boxAVisible = true;
+            this.boxA.visible = true;
+          }
+          // Rung 8: Conv_A runs only when M0 & !PH1 & LS1 & !SOL3
+          if (!ph1 && ls1 && !this.sol3) {
+            convARunning = true;
+            this.boxAZ = Math.max(1.05, this.boxAZ - 0.60 * dt);
+            this.beltATex.offset.y -= 1.50 * dt;
+          }
+          const qz = Math.min(2.44, Math.max(1.70, this.boxAZ + 0.62));
+          this.boxA.position.set(0, 0.575, this.boxAZ);
+          this.boxA2.position.set(0, 0.575, qz);
+
+          // Rung 7: Rotate CW to Conv A
+          if (!ls1 && !this.sol3 && this.xPos >= 1.03) {
+            this.rotateDelay += dt;
+            if (this.rotateDelay >= 0.5) {
+              this.armAngle = Math.max(-HALF_PI, this.armAngle - 1.35 * dt);
+            }
+          } else {
+            this.rotateDelay = 0;
+          }
+
+          // Rung 9 & 10: Z_Pick down + SOL3 Grab Latch
+          if (ls1 && ph1 && !this.sol3) {
+            this.zPos = Math.max(-0.32, this.zPos - 0.58 * dt);
+            if (this.zPos <= -0.315) {
+              this.sol3 = true;
+              this.boxAVisible = false;
+              this.boxA.visible = false;
+              this.heldBox.visible = true;
+              this.liftDelay = 0;
+            }
+          } else {
+            this.zPos = Math.min(0.0, this.zPos + 0.58 * dt);
+          }
+
+          // Rung 11: Rotate CCW to Conv B after Z lifts
+          if (this.sol3 && !ls2) {
+            this.liftDelay += dt;
+            if (this.liftDelay >= 0.6) {
+              this.armAngle = Math.min(0, this.armAngle + 1.35 * dt);
+            }
+          } else if (this.sol3 && ls2) {
+            this.sol3 = false;
+            this.heldBox.visible = false;
+            this.spawnBoxB();
+            this.liftDelay = 0;
+          }
+        } else {
+          this.zPos = Math.min(0.0, this.zPos + 0.58 * dt);
+          this.xPos = Math.max(0.62, this.xPos - 0.68 * dt);
+          this.rotateDelay = 0;
+          this.liftDelay = 0;
+        }
+
+        // Apply transforms
+        this.armPivot.rotation.y = this.armAngle;
+        this.xCarriage.position.x = this.xPos;
+        this.zRod.position.y = this.zPos;
+        this.cupMat.emissive.setHex(this.sol3 ? 0x22c55e : 0x000000);
+        this.cupMat.emissiveIntensity = this.sol3 ? 0.9 : 0;
+
+        // Update sensor LEDs, laser beam, and switchboard lamps
+        this.ph1Vis.ledMat.color.setHex(ph1 ? 0x22c55e : 0xef4444);
+        this.ph1Vis.ledMat.emissive.setHex(ph1 ? 0x22c55e : 0xef4444);
+        if (this.ph1Vis.beam) this.ph1Vis.beam.material.opacity = ph1 ? 0.12 : 0.58;
+
+        this.ls1Vis.ledMat.color.setHex(ls1 ? 0x22c55e : 0x3b82f6);
+        this.ls1Vis.ledMat.emissive.setHex(ls1 ? 0x22c55e : 0x3b82f6);
+        this.ls2Vis.ledMat.color.setHex(ls2 ? 0x22c55e : 0x3b82f6);
+        this.ls2Vis.ledMat.emissive.setHex(ls2 ? 0x22c55e : 0x3b82f6);
+
+        this.lampStartMat.emissiveIntensity = PLC.m0 ? 1.5 : 0.0;
+        this.lampStopMat.emissiveIntensity  = !PLC.m0 ? 1.3 : 0.0;
+        this.lampEstopMat.emissiveIntensity = PLC.eStop ? 2.0 : 0.0;
+
+        // Update HUD status tags
+        this.tM0.className   = PLC.m0 ? "tag on" : "tag";
+        this.tLs1.className  = ls1 ? "tag on" : "tag";
+        this.tLs2.className  = ls2 ? "tag on" : "tag";
+        this.tPh1.className  = ph1 ? "tag on" : "tag";
+        this.tSol3.className = this.sol3 ? "tag on" : "tag";
+        this.tHome.className = PLC.homing ? "tag on" : "tag";
+        this.tEs.className   = PLC.eStop ? "tag err" : "tag";
+      }
+    });
+
+    // --- UI & MindAR Wiring ---
     const sceneEl = document.querySelector("a-scene");
     const targetEntity = document.getElementById("target-entity");
-    const hmiDeck = document.getElementById("hmi-deck");
-    const holoBeams = document.getElementById("holo-beams");
-    const simVideo = document.getElementById("simVideo");
-    const fallbackVideo = document.getElementById("fallbackVideo");
+    const cellRoot = document.getElementById("cell-root");
     const statusEl = document.getElementById("status");
     const startOverlay = document.getElementById("start-overlay");
     const fallbackModal = document.getElementById("fallback-modal");
-    const btnPlay = document.getElementById("btn-play");
-    const btnTilt = document.getElementById("btn-tilt");
-
-    let isDeskTilt = false;
+    const fallbackVideo = document.getElementById("fallbackVideo");
+    const btnEstop = document.getElementById("btn-estop");
+    const btnView = document.getElementById("btn-view");
+    let deskMode = false;
 
     function startAR() {
       const arSystem = sceneEl.systems["mindar-image-system"];
       if (!arSystem) {
         statusEl.textContent = "AR engine loading — tap Launch again";
-        statusEl.style.color = "#fbbf24";
         startOverlay.style.display = "flex";
         return;
       }
       statusEl.textContent = "Starting camera...";
       statusEl.style.color = "#fbbf24";
-      try {
-        arSystem.start();
-      } catch (err) {
-        statusEl.textContent = "Camera failed to start — close other tabs & reload";
-        statusEl.style.color = "#f87171";
-      }
+      arSystem.start();
     }
 
     document.getElementById("btn-start").addEventListener("click", () => {
       startOverlay.style.display = "none";
-      // Unlock mobile video playback without blocking camera startup
-      simVideo.play().then(() => simVideo.pause()).catch(() => {});
-
-      if (sceneEl.hasLoaded) {
-        startAR();
-      } else {
-        statusEl.textContent = "Initializing AR scene...";
-        sceneEl.addEventListener("loaded", startAR, { once: true });
-      }
+      if (sceneEl.hasLoaded) startAR();
+      else sceneEl.addEventListener("loaded", startAR, { once: true });
     });
 
     sceneEl.addEventListener("arReady", () => {
-      statusEl.textContent = "Camera active — point at the printed Factory I/O figure";
+      statusEl.textContent = "Camera active — point at Factory I/O figure";
       statusEl.style.color = "#38bdf8";
     });
-
     sceneEl.addEventListener("arError", () => {
-      statusEl.textContent = "Camera blocked or in use — close other tabs & check permissions";
+      statusEl.textContent = "Camera blocked — close other tabs & check permissions";
       statusEl.style.color = "#f87171";
     });
 
+    function updateStatus() {
+      if (PLC.eStop) {
+        statusEl.textContent = "EMERGENCY STOP ACTIVE — PB1 Locked Out";
+        statusEl.style.color = "#f87171";
+      } else if (PLC.homing) {
+        statusEl.textContent = "Homing to Conveyor B (LS2)...";
+        statusEl.style.color = "#fbbf24";
+      } else if (PLC.m0) {
+        statusEl.textContent = "3D Twin Running — Test PB2 Home or E-Stop";
+        statusEl.style.color = "#4ade80";
+      } else {
+        statusEl.textContent = "3D Twin Stopped — Tap PB1 Start";
+        statusEl.style.color = "#38bdf8";
+      }
+    }
+
+    document.getElementById("btn-pb1").addEventListener("click", () => { PLC.start(); updateStatus(); });
+    document.getElementById("btn-pb2").addEventListener("click", () => { PLC.stopHome(); updateStatus(); });
+    btnEstop.addEventListener("click", () => {
+      PLC.toggleEStop();
+      btnEstop.classList.toggle("latched", PLC.eStop);
+      btnEstop.textContent = PLC.eStop ? "Release E-Stop" : "E-Stop";
+      updateStatus();
+    });
+
+    // Toggle between Monitor 3/4 View (38 deg) and Flat Printed Paper View (90 deg upright)
+    btnView.addEventListener("click", () => {
+      deskMode = !deskMode;
+      if (deskMode) {
+        cellRoot.setAttribute("rotation", "90 0 0");
+        cellRoot.setAttribute("position", "0 -0.02 0.02");
+        btnView.textContent = "Monitor Mode: 38°";
+      } else {
+        cellRoot.setAttribute("rotation", "38 0 0");
+        cellRoot.setAttribute("position", "0 -0.02 0.06");
+        btnView.textContent = "Desk Mode: 90°";
+      }
+    });
+
     targetEntity.addEventListener("targetFound", () => {
-      statusEl.textContent = "Hologram Locked — Move phone slightly to view 3D depth";
-      statusEl.style.color = "#4ade80";
-      btnPlay.style.display = "inline-block";
-      btnTilt.style.display = "inline-block";
-      btnPlay.textContent = "Pause";
-      simVideo.play().catch(() => {
-        btnPlay.textContent = "Tap to Play";
-      });
+      if (!PLC.autoStarted && !PLC.eStop) {
+        PLC.autoStarted = true;
+        PLC.start();
+      }
+      updateStatus();
     });
-
     targetEntity.addEventListener("targetLost", () => {
-      statusEl.textContent = "Camera active — point at the printed Factory I/O figure";
+      statusEl.textContent = "Camera active — point at Factory I/O figure";
       statusEl.style.color = "#38bdf8";
-      btnPlay.style.display = "none";
-      btnTilt.style.display = "none";
-      simVideo.pause();
     });
 
-    btnPlay.addEventListener("click", () => {
-      if (simVideo.paused) {
-        simVideo.play();
-        btnPlay.textContent = "Pause";
-      } else {
-        simVideo.pause();
-        btnPlay.textContent = "Play";
-      }
-    });
-
-    btnTilt.addEventListener("click", () => {
-      isDeskTilt = !isDeskTilt;
-      if (isDeskTilt) {
-        hmiDeck.setAttribute("rotation", "35 0 0");
-        hmiDeck.setAttribute("position", "0 0.04 0.24");
-        holoBeams.setAttribute("visible", false);
-        btnTilt.textContent = "Flat Float: 0°";
-      } else {
-        hmiDeck.setAttribute("rotation", "0 0 0");
-        hmiDeck.setAttribute("position", "0 0 0.16");
-        holoBeams.setAttribute("visible", true);
-        btnTilt.textContent = "Desk Stand: 35°";
-      }
-    });
-
+    // Lazy-load 2D video only when requested
     function openFallback() {
       startOverlay.style.display = "none";
-      simVideo.pause();
+      if (!fallbackVideo.src) fallbackVideo.src = fallbackVideo.dataset.src;
       fallbackModal.style.display = "flex";
       fallbackVideo.play().catch(() => {});
     }
