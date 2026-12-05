@@ -3,85 +3,430 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>PLC Project (C) — 3D PBR Digital Twin</title>
+  <title>Yousif Mohamed Elsayed (3baid) — PLC Project (C) & Mechatronics Portfolio</title>
+  <meta name="description" content="Interactive 3D PBR WebAR Digital Twin of an Automated Rotary Pick-and-Place Robot (OpenPLC v4 + Factory I/O over Modbus TCP/IP). Engineered by Yousif Mohamed Elsayed." />
 
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+  <script src="./twin.js"></script>
 
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; color: #f8fafc; }
+    :root {
+      --bg: #030712;
+      --card: rgba(15, 23, 42, 0.86);
+      --border: rgba(148, 163, 184, 0.22);
+      --cyan: #38bdf8;
+      --blue: #0284c7;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --text: #f8fafc;
+      --sub: #cbd5e1;
+      --muted: #94a3b8;
+    }
 
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; color: var(--text); }
+
+    /* ===== PORTFOLIO OVERLAY ===== */
+    #portfolio {
+      position: fixed; inset: 0; z-index: 30;
+      overflow-y: auto; -webkit-overflow-scrolling: touch; scroll-behavior: smooth;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(2, 132, 199, 0.24), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(34, 197, 94, 0.12), transparent 36%),
+        linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+      background-size: auto, auto, 32px 32px, 32px 32px;
+    }
+
+    /* Sticky Top Navbar */
+    .navbar {
+      position: sticky; top: 0; z-index: 35;
+      background: rgba(3, 7, 18, 0.84); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 920px; margin: 0 auto; padding: 10px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; text-decoration: none; color: #fff; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: linear-gradient(135deg, var(--blue), #1e293b);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      display: grid; place-items: center; font-weight: 800; font-size: 0.85rem;
+    }
+    .brand-txt { line-height: 1.15; }
+    .brand-txt strong { font-size: 0.86rem; display: block; }
+    .brand-txt span { font-size: 0.68rem; color: var(--cyan); font-weight: 600; }
+
+    .nav-links { display: flex; align-items: center; gap: 14px; }
+    .nav-links a {
+      text-decoration: none; font-size: 0.78rem; font-weight: 600; color: var(--sub);
+    }
+    .nav-links a:hover { color: var(--cyan); }
+    @media (max-width: 640px) { .nav-links a { display: none; } }
+
+    .wrap {
+      max-width: 920px; margin: 0 auto; padding: 20px 16px 44px;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Hero */
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-size: 0.69rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--cyan); background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 999px;
+      padding: 4px 11px; margin-bottom: 12px;
+    }
+    .pulse {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+    .hero h2 {
+      font-size: clamp(1.35rem, 4vw, 2rem); font-weight: 800; line-height: 1.18;
+      margin-bottom: 10px;
+    }
+    .hero p { font-size: 0.9rem; color: var(--sub); line-height: 1.55; max-width: 720px; margin-bottom: 16px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .btn {
+      border: none; border-radius: 999px; padding: 9px 14px;
+      font-size: 0.8rem; font-weight: 700; cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      transition: transform 0.12s ease;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary { background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; padding: 12px 22px; font-size: 0.9rem; }
+    .btn-secondary { background: #1e293b; color: #f8fafc; border: 1px solid #475569; padding: 12px 18px; font-size: 0.88rem; }
+    .btn-sm { padding: 7px 13px; font-size: 0.76rem; }
+
+    /* KPI Strip */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    @media (max-width: 600px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kpi {
+      background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; text-align: center;
+    }
+    .kpi strong { display: block; font-size: 1.05rem; color: #fff; }
+    .kpi span { font-size: 0.72rem; color: var(--muted); }
+
+    /* Section Headings & Grids */
+    .sec-head {
+      display: flex; align-items: baseline; justify-content: space-between;
+      gap: 8px; margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .sec-label {
+      font-size: 0.74rem; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase;
+      color: var(--cyan);
+    }
+    .sec-note { font-size: 0.74rem; color: var(--muted); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); gap: 10px; }
+    .tile {
+      background: rgba(2, 6, 23, 0.62); border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 12px; padding: 13px 14px;
+    }
+    .tile h3 { font-size: 0.88rem; font-weight: 700; color: #fff; margin-bottom: 4px; }
+    .tile p { font-size: 0.8rem; color: var(--sub); line-height: 1.48; }
+    .tile-meta { font-size: 0.7rem; color: var(--cyan); font-weight: 700; margin-bottom: 5px; }
+    .tile.featured { border-color: rgba(56, 189, 248, 0.45); }
+
+    /* Collapsible I/O Drawer */
+    details.io-drawer {
+      margin-top: 12px; background: rgba(2, 6, 23, 0.62);
+      border: 1px solid rgba(148, 163, 184, 0.22); border-radius: 10px; padding: 10px 13px;
+    }
+    details.io-drawer summary {
+      cursor: pointer; font-size: 0.82rem; font-weight: 700; color: #e2e8f0;
+      list-style: none; display: flex; justify-content: space-between; align-items: center;
+    }
+    details.io-drawer summary::after { content: "+"; color: var(--cyan); font-size: 1.05rem; }
+    details.io-drawer[open] summary::after { content: "−"; }
+    .tbl-scroll { overflow-x: auto; margin-top: 10px; }
+    table.io-tbl { width: 100%; border-collapse: collapse; font-size: 0.75rem; font-family: ui-monospace, SFMono-Regular, monospace; }
+    table.io-tbl th, table.io-tbl td { text-align: left; padding: 6px 8px; border-bottom: 1px solid rgba(148, 163, 184, 0.14); }
+    table.io-tbl th { color: var(--cyan); }
+    table.io-tbl td { color: var(--sub); }
+    table.io-tbl td:first-child { color: #fff; font-weight: 700; }
+
+    /* About & Credentials */
+    .profile-top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 12px; }
+    .avatar {
+      width: 54px; height: 54px; border-radius: 14px; flex-shrink: 0;
+      background: linear-gradient(135deg, #0284c7, #0f172a);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      display: grid; place-items: center; font-weight: 800; font-size: 1.15rem; color: #fff;
+    }
+    .profile-top h3 { font-size: 1.08rem; font-weight: 800; color: #fff; }
+    .profile-top p { font-size: 0.82rem; color: var(--sub); margin-top: 2px; }
+
+    .cred-list {
+      list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 8px; margin-bottom: 13px; font-size: 0.79rem; color: var(--sub);
+    }
+    .cred-list li {
+      background: rgba(2, 6, 23, 0.52); border-left: 3px solid var(--cyan);
+      border-radius: 6px; padding: 8px 10px; line-height: 1.4;
+    }
+    .cred-list strong { color: #fff; display: block; font-size: 0.8rem; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .chip {
+      font-size: 0.72rem; font-weight: 600; color: #e2e8f0;
+      background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 999px; padding: 4px 10px;
+    }
+
+    .links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .ext-link {
+      text-decoration: none; font-size: 0.78rem; font-weight: 700;
+      color: #f8fafc; background: #1e293b; border: 1px solid #334155;
+      border-radius: 999px; padding: 8px 14px;
+    }
+    .ext-link.primary { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.45); color: var(--cyan); }
+
+    .footer { text-align: center; font-size: 0.73rem; color: var(--muted); padding-top: 6px; }
+
+    /* ===== LIVE AR HUD & CONTROLS ===== */
     #hud {
       position: fixed; top: 10px; left: 50%; transform: translateX(-50%);
-      z-index: 20; width: 94%; max-width: 440px;
-      background: rgba(15, 23, 42, 0.84); backdrop-filter: blur(10px);
-      border: 1px solid rgba(148, 163, 184, 0.32); border-radius: 12px;
-      padding: 8px 12px; text-align: center;
+      z-index: 20; width: 94%; max-width: 460px;
+      background: rgba(15, 23, 42, 0.86); backdrop-filter: blur(10px);
+      border: 1px solid rgba(148, 163, 184, 0.34); border-radius: 14px;
+      padding: 8px 12px;
     }
-    #hud h1 { font-size: 0.9rem; font-weight: 700; color: #fff; }
-    #status { font-size: 0.76rem; color: #38bdf8; margin-top: 2px; }
+    .hud-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    #hud h1 { font-size: 0.86rem; font-weight: 700; color: #fff; line-height: 1.2; }
+    .hud-credit { font-size: 0.67rem; color: var(--muted); margin-top: 1px; }
+    #btn-portfolio {
+      background: rgba(56, 189, 248, 0.15); color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 999px;
+      padding: 5px 10px; font-size: 0.72rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    #status { font-size: 0.74rem; color: var(--cyan); margin-top: 5px; text-align: center; }
     #io-strip {
       display: flex; justify-content: center; gap: 5px; flex-wrap: wrap;
-      margin-top: 6px; font-size: 0.68rem; font-family: monospace;
+      margin-top: 5px; font-size: 0.66rem; font-family: ui-monospace, SFMono-Regular, monospace;
     }
-    .tag {
-      padding: 2px 6px; border-radius: 4px; background: #1e293b;
-      color: #94a3b8; border: 1px solid #334155;
-    }
+    .tag { padding: 2px 6px; border-radius: 4px; background: #1e293b; color: #94a3b8; border: 1px solid #334155; }
     .tag.on { background: #14532d; color: #4ade80; border-color: #22c55e; }
     .tag.err { background: #7f1d1d; color: #fca5a5; border-color: #ef4444; }
 
     #controls {
       position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
       z-index: 20; display: flex; gap: 6px; flex-wrap: wrap; justify-content: center;
-      width: 96%; max-width: 470px;
+      width: 96%; max-width: 480px;
     }
-    .btn {
-      border: none; border-radius: 999px; padding: 8px 12px;
-      font-size: 0.78rem; font-weight: 700; cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-    }
-    #btn-pb1 { background: #22c55e; color: #052e16; }
-    #btn-pb2 { background: #f59e0b; color: #451a03; }
-    #btn-estop { background: #ef4444; color: #ffffff; }
+    #btn-pb1 { background: var(--green); color: #052e16; }
+    #btn-pb2 { background: var(--amber); color: #451a03; }
+    #btn-estop { background: var(--red); color: #fff; }
     #btn-estop.latched { background: #7f1d1d; outline: 2px solid #fca5a5; }
-    #btn-view { background: #0284c7; color: #ffffff; }
+    #btn-view { background: var(--blue); color: #fff; }
     #btn-fallback { background: #1e293b; color: #f8fafc; border: 1px solid #475569; }
 
-    #start-overlay {
-      position: fixed; inset: 0; z-index: 30;
-      background: radial-gradient(circle at top, #0f172a, #020617);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 14px; padding: 24px; text-align: center;
-    }
-    #start-overlay h2 { font-size: 1.25rem; }
-    #start-overlay p { font-size: 0.88rem; color: #cbd5e1; max-width: 340px; line-height: 1.45; }
-    #btn-start { background: #0284c7; color: #fff; padding: 12px 26px; font-size: 0.94rem; }
-
+    /* ===== 2D VIDEO MODAL ===== */
     #fallback-modal {
       position: fixed; inset: 0; z-index: 40;
       background: rgba(2, 6, 23, 0.96);
       display: none; flex-direction: column; align-items: center; justify-content: center;
-      gap: 14px; padding: 16px;
+      gap: 12px; padding: 16px; text-align: center;
     }
     #fallback-modal video {
-      width: 100%; max-width: 720px; border-radius: 10px;
+      width: 100%; max-width: 780px; border-radius: 12px;
       border: 1px solid #334155; background: #000;
     }
   </style>
 </head>
 <body>
 
-  <div id="start-overlay">
-    <h2>PLC Project (C) — 3D PBR Digital Twin</h2>
-    <p>Point your camera at the Factory I/O figure to spawn a metallic 3D pick-and-place cell with scrolling conveyors, live sensors, and interactive OpenPLC controls.</p>
-    <button id="btn-start" class="btn">Launch 3D PBR AR</button>
-    <button id="btn-start-fallback" class="btn" style="background:#334155;color:#fff;">Watch 2D Video</button>
+  <!-- ================= PORTFOLIO LANDING & CREDITS ================= -->
+  <div id="portfolio">
+    <nav class="navbar">
+      <div class="nav-inner">
+        <a class="brand" href="#overview">
+          <div class="brand-mark">YE</div>
+          <div class="brand-txt">
+            <strong>Yousif Mohamed Elsayed</strong>
+            <span>3baid · Mechatronics Engineering</span>
+          </div>
+        </a>
+        <div class="nav-links">
+          <a href="#architecture">Architecture</a>
+          <a href="#projects">Projects</a>
+          <a href="#about">About Me</a>
+          <button id="nav-ar-btn" class="btn btn-primary btn-sm">Launch 3D AR</button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="wrap">
+      <!-- Hero Spotlight -->
+      <section id="overview" class="card hero">
+        <div class="eyebrow"><span class="pulse"></span> Live WebAR Digital Twin · PLC Project (C)</div>
+        <h2>Automated Rotary Pick-and-Place Cell</h2>
+        <p>
+          Interactive browser-based 3D Digital Twin engineered for my <strong>PLC &amp; Industrial Automation</strong> project at <strong>The Egyptian Russian University (ERU)</strong>. Point a phone camera at the printed Factory I/O target sheet to control the 11-rung <strong>OpenPLC v4</strong> cell in real time—or preview the split-screen Modbus TCP/IP simulation directly below.
+        </p>
+        <div class="cta-row">
+          <button id="btn-start" class="btn btn-primary">Launch 3D PBR AR Camera</button>
+          <button id="btn-start-fallback" class="btn btn-secondary">Watch Factory I/O + OpenPLC Video</button>
+        </div>
+      </section>
+
+      <!-- Engineering KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi"><strong>11 Rungs</strong><span>OpenPLC v4 Ladder</span></div>
+        <div class="kpi"><strong>17 I/O Points</strong><span>7 Inputs · 10 Outputs</span></div>
+        <div class="kpi"><strong>Modbus TCP</strong><span>Port 502 · Slave ID 1</span></div>
+        <div class="kpi"><strong>Zero-App AR</strong><span>MindAR + Three.js PBR</span></div>
+      </div>
+
+      <!-- Architecture & I/O Map -->
+      <section id="architecture" class="card">
+        <div class="sec-head">
+          <span class="sec-label">Project (C) Control Architecture</span>
+          <span class="sec-note">Factory I/O 3D Plant + OpenPLC Runtime v4</span>
+        </div>
+        <div class="grid-2">
+          <div class="tile">
+            <h3>90° L-Layout Kinematics</h3>
+            <p>Two-axis rotary pick-and-place arm transferring boxes from Feed Conveyor A (<code>LS1</code>/<code>PH1</code>) to Discharge Conveyor B (<code>LS2</code>) with automatic <code>X_Long</code> centering and <code>Z_Pick</code> vertical travel.</p>
+          </div>
+          <div class="tile">
+            <h3>Scan-Ordered Stop-to-Home</h3>
+            <p>Pressing <code>PB2</code> triggers a dedicated <code>Homing</code> latch evaluated above Master Run (<code>M0</code>)—lifting Z clear, rotating CCW to home (<code>LS2</code>), and retracting X while preventing mid-return restarts.</p>
+          </div>
+          <div class="tile">
+            <h3>Fail-Safe Emergency Stop</h3>
+            <p>Physical Normally Closed <code>E_Stop</code> (<code>%IX0.6</code>) wired as a fail-safe NO contact drops <code>M0</code>, <code>Homing</code>, and <code>X_Long</code> instantly, lights <code>E_light</code> (<code>%QX1.1</code>), and locks out <code>PB1</code> until released.</p>
+          </div>
+          <div class="tile">
+            <h3>Deadlock-Free Multi-Box Cycling</h3>
+            <p>Mutual CW/CCW interlocks (<code>SOL1</code>/<code>SOL2</code>), sealed suction grip (<code>SOL3</code>), and dedicated TON delays (<code>TON1</code> 1.0 s, <code>TON2/3</code> 1.5 s) keep continuous multi-box cycles jam-free.</p>
+          </div>
+        </div>
+
+        <details class="io-drawer">
+          <summary>Inspect Full 17-Point Modbus TCP/IP I/O Map (%IX0.0–%QX1.1)</summary>
+          <div class="tbl-scroll">
+            <table class="io-tbl">
+              <thead>
+                <tr><th>Symbol</th><th>OpenPLC</th><th>Lab Addr</th><th>Function</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>PB1</td><td>%IX0.0</td><td>P00</td><td>Start Push Button (NO)</td></tr>
+                <tr><td>LS1</td><td>%IX0.1</td><td>P01</td><td>90° CW Limit Switch (Conveyor A)</td></tr>
+                <tr><td>LS2</td><td>%IX0.2</td><td>P02</td><td>0° CCW / Home Limit Switch (Conveyor B)</td></tr>
+                <tr><td>LS3</td><td>%IX0.3</td><td>P03</td><td>Gripper Grasp Confirmation (Detected)</td></tr>
+                <tr><td>PH1</td><td>%IX0.4</td><td>P04</td><td>Workpiece Photoelectric Sensor (PNP)</td></tr>
+                <tr><td>PB2</td><td>%IX0.5</td><td>Sim Ext.</td><td>Stop Push Button (Triggers Stop-to-Home)</td></tr>
+                <tr><td>E_Stop</td><td>%IX0.6</td><td>Sim Ext.</td><td>Emergency Stop (NC Hardware, 1 = Safe)</td></tr>
+                <tr><td>SOL1 / SOL2 / SOL3</td><td>%QX0.0–0.2</td><td>P40–P42</td><td>Rotate CW, Rotate CCW, Vacuum Grab</td></tr>
+                <tr><td>Conv_A / Conv_B</td><td>%QX0.3–0.4</td><td>Sim Ext.</td><td>Conveyor A Feed &amp; Conveyor B Discharge</td></tr>
+                <tr><td>Start / Stop Light</td><td>%QX0.5–0.6</td><td>Sim Ext.</td><td>Panel Run (Green) &amp; Stop (Red) Lamps</td></tr>
+                <tr><td>Z_Pick / X_Long</td><td>%QX0.7–1.0</td><td>Sim Ext.</td><td>Z-Axis Pick Extend &amp; X-Axis Belt Centering</td></tr>
+                <tr><td>E_light</td><td>%QX1.1</td><td>Sim Ext.</td><td>Emergency Stop Active Indicator Lamp</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+
+      <!-- Selected Engineering Portfolio Projects -->
+      <section id="projects" class="card">
+        <div class="sec-head">
+          <span class="sec-label">Featured Mechatronics Portfolio</span>
+          <span class="sec-note">Automation · Embedded Systems · Mechanical CAD</span>
+        </div>
+        <div class="grid-2">
+          <div class="tile featured">
+            <div class="tile-meta">INDUSTRIAL AUTOMATION · CURRENT SHOWCASE</div>
+            <h3>PLC Rotary Pick-and-Place Digital Twin</h3>
+            <p>End-to-end 11-rung OpenPLC v4 Ladder Logic synced live to Factory I/O over Modbus TCP/IP, paired with this custom procedural Three.js PBR WebAR experience.</p>
+          </div>
+          <div class="tile">
+            <div class="tile-meta">EMBEDDED &amp; IOT · ERU RECOGNIZED PROJECT</div>
+            <h3>ESP32 &amp; ESP-NOW Public Weather Station</h3>
+            <p>Led a 12-member engineering team under Dr. Omar Fathi building custom PCBs, a 100 m ESP-NOW telemetry link, cloud web dashboard, and indoor billboard display.</p>
+          </div>
+          <div class="tile">
+            <div class="tile-meta">MECHATRONIC DESIGN · FUSION 360 &amp; PETG</div>
+            <h3>2-Axis Motorized Pan-Tilt Camera Gimbal</h3>
+            <p>Designed, stress-simulated, and 3D-printed in PETG with NEMA 17 steppers, custom 6:1 and 4:1 spur gear reductions, and AS5600 magnetic encoders for closed-loop control.</p>
+          </div>
+          <div class="tile">
+            <div class="tile-meta">ROBOTICS &amp; CONTROL · DIY HARDWARE</div>
+            <h3>Autonomous 4WD Sumo Robot &amp; Smart Greenhouse</h3>
+            <p>Built a 3S2P BMS-powered competition sumo robot and an ESP32 IoT greenhouse with dual AM2320 sensors, capacitive soil probes, and 4-channel relay automation.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- About & Credits -->
+      <section id="about" class="card">
+        <div class="sec-head">
+          <span class="sec-label">Designed &amp; Engineered By</span>
+          <span class="sec-note">Portfolio &amp; Contact</span>
+        </div>
+        <div class="profile-top">
+          <div class="avatar">YE</div>
+          <div>
+            <h3>Yousif Mohamed Elsayed <span style="color:var(--cyan);font-size:0.86rem;">(3baid)</span></h3>
+            <p>3rd-Year Mechatronics Engineering Student · The Egyptian Russian University (ERU) · 3.36 CGPA</p>
+          </div>
+        </div>
+
+        <ul class="cred-list">
+          <li><strong>Industrial Automation Diploma</strong>Edges For Training (Summer 2025) — Graduated with Excellent evaluation.</li>
+          <li><strong>Technical Team Lead &amp; Robotics Instructor</strong>Huawei ICT Academy at ERU (2025–2026) — Taught 6-week hands-on robotics course (ages 8–14) &amp; authored RC race rulebook.</li>
+          <li><strong>Global Hackatom Egypt 2026 (Rosatom)</strong>Competed with an autonomous dark-factory navigation robotics concept.</li>
+          <li><strong>Technical Training (2026)</strong>Solar PV systems, hydraulic pumping design, industrial PCB fabrication workflow &amp; troubleshooting.</li>
+        </ul>
+
+        <div class="chips">
+          <span class="chip">OpenPLC / IEC 61131-3</span>
+          <span class="chip">Factory I/O &amp; Modbus TCP</span>
+          <span class="chip">C++ / Python / MATLAB</span>
+          <span class="chip">ESP32 / Arduino / LoRa</span>
+          <span class="chip">SOLIDWORKS &amp; Fusion 360</span>
+          <span class="chip">KiCad &amp; Altium PCB</span>
+          <span class="chip">Three.js / WebAR</span>
+        </div>
+
+        <div class="links">
+          <a class="ext-link primary" href="https://github.com/Yousif-Ebaid/project-c-webar" target="_blank" rel="noopener">Project Source Code</a>
+          <a class="ext-link" href="https://github.com/Yousif-Ebaid" target="_blank" rel="noopener">GitHub (@Yousif-Ebaid)</a>
+          <!-- Replace these two placeholders with your real LinkedIn URL and email -->
+          <a class="ext-link" href="https://www.linkedin.com/in/YOUR-LINKEDIN-HANDLE" target="_blank" rel="noopener">LinkedIn</a>
+          <a class="ext-link" href="mailto:YOUR-EMAIL@example.com">Email Me</a>
+        </div>
+      </section>
+
+      <div class="footer">
+        © 2026 Yousif Mohamed Elsayed (3baid) · Mechatronics Engineering, ERU · Built with OpenPLC v4, Factory I/O &amp; Three.js
+      </div>
+    </div>
   </div>
 
+  <!-- ================= LIVE AR HUD ================= -->
   <div id="hud">
-    <h1>Project (C): Rotary Pick-and-Place Twin</h1>
+    <div class="hud-row">
+      <div>
+        <h1>Project (C): Rotary Pick-and-Place Twin</h1>
+        <div class="hud-credit">Engineered by Yousif Mohamed Elsayed (3baid) · ERU</div>
+      </div>
+      <button id="btn-portfolio">Portfolio</button>
+    </div>
     <div id="status">Tap Launch to start AR camera</div>
     <div id="io-strip">
       <span id="t-m0" class="tag">M0</span>
@@ -94,6 +439,7 @@
     </div>
   </div>
 
+  <!-- ================= BOTTOM HMI CONTROLS ================= -->
   <div id="controls">
     <button id="btn-pb1" class="btn">PB1 Start</button>
     <button id="btn-pb2" class="btn">PB2 Home</button>
@@ -102,12 +448,15 @@
     <button id="btn-fallback" class="btn">2D Video</button>
   </div>
 
+  <!-- ================= 2D VIDEO MODAL ================= -->
   <div id="fallback-modal">
-    <h2 style="font-size:1.05rem;">Project (C) — Factory I/O + OpenPLC Video</h2>
+    <h2 style="font-size:1.05rem;">Project (C) — Live Factory I/O + OpenPLC v4 Recording</h2>
+    <p style="font-size:0.8rem;color:#94a3b8;max-width:600px;">Split-screen Modbus TCP/IP run verifying multi-box cycling, Stop-to-Home return, and Emergency Stop lockout.</p>
     <video id="fallbackVideo" data-src="./demo.mp4" controls playsinline webkit-playsinline preload="none"></video>
-    <button id="btn-close-fallback" class="btn" style="background:#ef4444;color:#fff;">Back to 3D AR</button>
+    <button id="btn-close-fallback" class="btn" style="background:#ef4444;color:#fff;">Close Video</button>
   </div>
 
+  <!-- ================= MINDAR + PBR 3D SCENE ================= -->
   <a-scene
     mindar-image="imageTargetSrc: ./targets.mind; autoStart: false; uiScanning: yes; filterMinCF: 0.0004; filterBeta: 0.0015;"
     color-space="sRGB"
@@ -119,7 +468,6 @@
     <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
     <a-entity id="target-entity" mindar-image-target="targetIndex: 0">
-      <!-- Default 38 deg X-tilt gives a crisp Factory I/O 3/4 view on vertical monitors -->
       <a-entity id="cell-root" position="0 -0.02 0.06" rotation="38 0 0" scale="0.25 0.25 0.25">
         <a-entity id="factory-cell" position="0 -0.45 -1.1" rotation="0 -45 0" pbr-factory-twin></a-entity>
       </a-entity>
@@ -127,656 +475,50 @@
   </a-scene>
 
   <script>
-    const PLC = {
-      m0: false,
-      homing: false,
-      eStop: false,
-      autoStarted: false,
-      start() {
-        if (!this.eStop && !this.homing) this.m0 = true;
-      },
-      stopHome() {
-        if (this.m0 && !this.eStop) {
-          this.homing = true;
-          this.m0 = false;
-        }
-      },
-      toggleEStop() {
-        this.eStop = !this.eStop;
-        if (this.eStop) {
-          this.m0 = false;
-          this.homing = false;
-        }
-      }
-    };
-
-    // --- Procedural Canvas PBR Texture Generators (0 KB download, instant load) ---
-    function makeBeltTexture() {
-      const c = document.createElement("canvas");
-      c.width = 256; c.height = 256;
-      const g = c.getContext("2d");
-      g.fillStyle = "#1b1f24";
-      g.fillRect(0, 0, 256, 256);
-      // Rubber micro-grain
-      for (let i = 0; i < 1400; i++) {
-        const v = 22 + Math.floor(Math.random() * 18);
-        g.fillStyle = `rgb(${v},${v + 2},${v + 5})`;
-        g.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
-      }
-      // Transverse conveyor grip ribs + edge wear tracks
-      for (let y = 0; y < 256; y += 32) {
-        g.fillStyle = "#2b313a";
-        g.fillRect(10, y, 236, 5);
-        g.fillStyle = "#101317";
-        g.fillRect(10, y + 5, 236, 2);
-      }
-      g.fillStyle = "rgba(255,255,255,0.06)";
-      g.fillRect(0, 0, 12, 256);
-      g.fillRect(244, 0, 12, 256);
-      const tex = new THREE.CanvasTexture(c);
-      tex.wrapS = THREE.RepeatWrapping;
-      tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(1, 5);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      return tex;
-    }
-
-    function makeTSlotTexture() {
-      const c = document.createElement("canvas");
-      c.width = 256; c.height = 128;
-      const g = c.getContext("2d");
-      const grad = g.createLinearGradient(0, 0, 0, 128);
-      grad.addColorStop(0, "#eef2f6");
-      grad.addColorStop(0.5, "#cfd8e3");
-      grad.addColorStop(1, "#e2e8f0");
-      g.fillStyle = grad;
-      g.fillRect(0, 0, 256, 128);
-      // Dual industrial T-slot grooves
-      for (const y of [34, 82]) {
-        g.fillStyle = "#334155";
-        g.fillRect(0, y, 256, 14);
-        g.fillStyle = "#0f172a";
-        g.fillRect(0, y + 3, 256, 8);
-      }
-      const tex = new THREE.CanvasTexture(c);
-      tex.wrapS = THREE.RepeatWrapping;
-      tex.wrapT = THREE.ClampToEdgeWrapping;
-      tex.repeat.set(4, 1);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      return tex;
-    }
-
-    function makeCardboardTextures() {
-      // Side texture with barcode label & handling marks
-      const sideC = document.createElement("canvas");
-      sideC.width = 256; sideC.height = 256;
-      const sg = sideC.getContext("2d");
-      sg.fillStyle = "#c99663";
-      sg.fillRect(0, 0, 256, 256);
-      for (let i = 0; i < 600; i++) {
-        sg.fillStyle = i % 2 ? "rgba(92,58,28,0.08)" : "rgba(255,235,205,0.08)";
-        sg.fillRect(Math.random() * 256, Math.random() * 256, 18, 2);
-      }
-      sg.strokeStyle = "#8a5c30";
-      sg.lineWidth = 4;
-      sg.strokeRect(4, 4, 248, 248);
-      // White shipping label + barcode
-      sg.fillStyle = "#f8fafc";
-      sg.fillRect(150, 24, 84, 58);
-      sg.fillStyle = "#1e293b";
-      for (let x = 158; x < 226; x += 5) {
-        sg.fillRect(x, 42, (x % 3 === 0) ? 3 : 1.5, 30);
-      }
-      sg.fillRect(158, 30, 52, 5);
-      // Handling icons bottom-left
-      sg.fillStyle = "#3b2310";
-      sg.fillRect(22, 198, 22, 26);
-      sg.fillRect(52, 198, 22, 26);
-      sg.fillRect(82, 198, 22, 26);
-
-      // Top texture with center flap seam + glossy packing tape
-      const topC = document.createElement("canvas");
-      topC.width = 256; topC.height = 256;
-      const tg = topC.getContext("2d");
-      tg.fillStyle = "#d19f6b";
-      tg.fillRect(0, 0, 256, 256);
-      tg.strokeStyle = "#8a5c30";
-      tg.lineWidth = 4;
-      tg.strokeRect(4, 4, 248, 248);
-      tg.fillStyle = "#7c4e24";
-      tg.fillRect(0, 126, 256, 4);
-      // Translucent kraft tape strip
-      tg.fillStyle = "rgba(245, 222, 179, 0.55)";
-      tg.fillRect(0, 108, 256, 40);
-
-      const sideTex = new THREE.CanvasTexture(sideC);
-      const topTex = new THREE.CanvasTexture(topC);
-      sideTex.colorSpace = THREE.SRGBColorSpace;
-      topTex.colorSpace = THREE.SRGBColorSpace;
-      return { sideTex, topTex };
-    }
-
-    function makePanelFaceTexture() {
-      const c = document.createElement("canvas");
-      c.width = 256; c.height = 320;
-      const g = c.getContext("2d");
-      g.fillStyle = "#e2e8f0";
-      g.fillRect(0, 0, 256, 320);
-      g.strokeStyle = "#64748b";
-      g.lineWidth = 8;
-      g.strokeRect(6, 6, 244, 308);
-      // Engraved nameplate header
-      g.fillStyle = "#0f172a";
-      g.fillRect(28, 20, 200, 32);
-      g.fillStyle = "#f8fafc";
-      g.font = "bold 17px monospace";
-      g.textAlign = "center";
-      g.fillText("PROJECT (C) PLC", 128, 42);
-      // Button tags
-      g.fillStyle = "#1e293b";
-      g.font = "bold 13px sans-serif";
-      g.fillText("PB1 START", 76, 134);
-      g.fillText("PB2 STOP", 180, 134);
-      // Yellow E-Stop safety ring
-      g.fillStyle = "#facc15";
-      g.beginPath(); g.arc(128, 232, 34, 0, Math.PI * 2); g.fill();
-      g.strokeStyle = "#0f172a"; g.lineWidth = 3; g.stroke();
-      g.fillStyle = "#0f172a";
-      g.font = "bold 11px sans-serif";
-      g.fillText("E-STOP", 128, 282);
-      const tex = new THREE.CanvasTexture(c);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      return tex;
-    }
-
-    // Procedural Studio Environment Map so PBR metals gleam realistically
-    function applyStudioEnv(sceneEl) {
-      const renderer = sceneEl.renderer;
-      if (!renderer) return;
-      renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.12;
-
-      const pmrem = new THREE.PMREMGenerator(renderer);
-      const envScene = new THREE.Scene();
-      envScene.background = new THREE.Color(0x283244);
-
-      const addPanel = (w, h, pos, rot, color) => {
-        const m = new THREE.Mesh(
-          new THREE.PlaneGeometry(w, h),
-          new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide })
-        );
-        m.position.set(...pos);
-        m.rotation.set(...rot);
-        envScene.add(m);
-      };
-      // Overhead softbox, warm side fill, cool rim panel
-      addPanel(10, 10, [0, 6, 0], [Math.PI / 2, 0, 0], 0xffffff);
-      addPanel(8, 5, [6, 2, 3], [0, -Math.PI / 2, 0], 0xfff3e0);
-      addPanel(8, 5, [-6, 2, -2], [0, Math.PI / 2, 0], 0xbae6fd);
-      addPanel(10, 10, [0, -5, 0], [-Math.PI / 2, 0, 0], 0x475569);
-
-      const envRT = pmrem.fromScene(envScene, 0.04);
-      sceneEl.object3D.environment = envRT.texture;
-      pmrem.dispose();
-    }
-
-    AFRAME.registerComponent("pbr-factory-twin", {
-      init() {
-        const root = this.el.object3D;
-        applyStudioEnv(this.el.sceneEl);
-
-        // --- Lights Attached to Cell (shadows follow marker cleanly) ---
-        const hemi = new THREE.HemisphereLight(0xf8fafc, 0x334155, 0.95);
-        root.add(hemi);
-
-        const dir = new THREE.DirectionalLight(0xffffff, 1.5);
-        dir.position.set(2.4, 4.2, 2.8);
-        dir.castShadow = true;
-        dir.shadow.mapSize.set(1024, 1024);
-        dir.shadow.camera.near = 0.5;
-        dir.shadow.camera.far = 10;
-        const d = 2.6;
-        dir.shadow.camera.left = -d; dir.shadow.camera.right = d;
-        dir.shadow.camera.top = d; dir.shadow.camera.bottom = -d;
-        dir.shadow.bias = -0.001;
-        dir.target.position.set(1.0, 0.4, 1.0);
-        root.add(dir);
-        root.add(dir.target);
-
-        // --- Transparent Shadow-Catching Floor (NO ugly solid dark slab!) ---
-        const shadowFloor = new THREE.Mesh(
-          new THREE.PlaneGeometry(6.5, 6.5),
-          new THREE.ShadowMaterial({ opacity: 0.36 })
-        );
-        shadowFloor.rotation.x = -Math.PI / 2;
-        shadowFloor.position.set(1.1, 0, 1.1);
-        shadowFloor.receiveShadow = true;
-        root.add(shadowFloor);
-
-        // --- Shared PBR Materials ---
-        this.beltATex = makeBeltTexture();
-        this.beltBTex = makeBeltTexture();
-        const tSlotTex = makeTSlotTexture();
-        const { sideTex, topTex } = makeCardboardTextures();
-
-        const mSteelDark = new THREE.MeshStandardMaterial({ color: 0x262c34, metalness: 0.72, roughness: 0.34 });
-        const mAlum      = new THREE.MeshStandardMaterial({ color: 0xdbe4ee, metalness: 0.78, roughness: 0.26 });
-        const mTSlot     = new THREE.MeshStandardMaterial({ map: tSlotTex, metalness: 0.55, roughness: 0.32 });
-        const mChrome    = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, metalness: 0.95, roughness: 0.12 });
-        const mRedPowder = new THREE.MeshStandardMaterial({ color: 0xb91c1c, metalness: 0.32, roughness: 0.28 });
-        const mRedDark   = new THREE.MeshStandardMaterial({ color: 0x881313, metalness: 0.38, roughness: 0.30 });
-        const mMotorBlue = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, metalness: 0.55, roughness: 0.35 });
-        const mRubber    = new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.05, roughness: 0.85 });
-
-        const boxSideMat = new THREE.MeshStandardMaterial({ map: sideTex, roughness: 0.82, metalness: 0.02 });
-        const boxTopMat  = new THREE.MeshStandardMaterial({ map: topTex, roughness: 0.72, metalness: 0.04 });
-        const boxMats    = [boxSideMat, boxSideMat, boxTopMat, boxSideMat, boxSideMat, boxSideMat];
-
-        const addMesh = (parent, geo, mat, pos, rot) => {
-          const mesh = new THREE.Mesh(geo, mat);
-          mesh.position.set(...pos);
-          if (rot) mesh.rotation.set(...rot);
-          mesh.castShadow = true;
-          mesh.receiveShadow = true;
-          parent.add(mesh);
-          return mesh;
-        };
-
-        // --- Detailed Industrial Conveyor Builder (built along +Z: z = 0.68..2.66) ---
-        const buildConveyor = (beltTex, zoneColor) => {
-          const g = new THREE.Group();
-          const L = 1.98, zMid = 1.67;
-
-          // Under-bed frame
-          addMesh(g, new THREE.BoxGeometry(0.44, 0.07, L), mSteelDark, [0, 0.43, zMid]);
-          // Scrolling rubber belt top surface (y = 0.475)
-          const beltMat = new THREE.MeshStandardMaterial({ map: beltTex, roughness: 0.78, metalness: 0.08 });
-          const belt = new THREE.Mesh(new THREE.PlaneGeometry(0.43, L - 0.04), beltMat);
-          belt.rotation.x = -Math.PI / 2;
-          belt.position.set(0, 0.476, zMid);
-          belt.receiveShadow = true;
-          g.add(belt);
-
-          // Brushed T-slot aluminum side rails
-          addMesh(g, new THREE.BoxGeometry(0.045, 0.125, L + 0.04), mTSlot, [-0.245, 0.46, zMid]);
-          addMesh(g, new THREE.BoxGeometry(0.045, 0.125, L + 0.04), mTSlot, [ 0.245, 0.46, zMid]);
-
-          // Steel drive & idler end rollers
-          addMesh(g, new THREE.CylinderGeometry(0.042, 0.042, 0.45, 18), mChrome, [0, 0.435, zMid - L / 2], [0, 0, Math.PI / 2]);
-          addMesh(g, new THREE.CylinderGeometry(0.042, 0.042, 0.45, 18), mChrome, [0, 0.435, zMid + L / 2], [0, 0, Math.PI / 2]);
-
-          // H-frame extruded legs + crossbars + rubber leveling feet
-          for (const zLeg of [0.92, 2.42]) {
-            addMesh(g, new THREE.BoxGeometry(0.055, 0.40, 0.055), mAlum, [-0.21, 0.21, zLeg]);
-            addMesh(g, new THREE.BoxGeometry(0.055, 0.40, 0.055), mAlum, [ 0.21, 0.21, zLeg]);
-            addMesh(g, new THREE.BoxGeometry(0.42, 0.04, 0.04), mAlum, [0, 0.14, zLeg]);
-            addMesh(g, new THREE.CylinderGeometry(0.036, 0.042, 0.024, 12), mRubber, [-0.21, 0.012, zLeg]);
-            addMesh(g, new THREE.CylinderGeometry(0.036, 0.042, 0.024, 12), mRubber, [ 0.21, 0.012, zLeg]);
-          }
-
-          // Side-mounted electric gearmotor with gearbox block
-          addMesh(g, new THREE.BoxGeometry(0.11, 0.12, 0.12), mSteelDark, [-0.31, 0.41, 2.52]);
-          addMesh(g, new THREE.CylinderGeometry(0.068, 0.068, 0.22, 16), mMotorBlue, [-0.31, 0.41, 2.34], [Math.PI / 2, 0, 0]);
-
-          // Subtle Factory I/O wireframe Emitter/Remover zone indicator
-          const zoneEdges = new THREE.EdgesGeometry(new THREE.BoxGeometry(0.48, 0.28, 0.42));
-          const zoneWire = new THREE.LineSegments(
-            zoneEdges,
-            new THREE.LineBasicMaterial({ color: zoneColor, transparent: true, opacity: 0.75 })
-          );
-          zoneWire.position.set(0, 0.62, 2.46);
-          g.add(zoneWire);
-
-          return g;
-        };
-
-        // Conveyor A (Feed, along +Z) & Conveyor B (Discharge, rotated +90 deg -> along +X)
-        root.add(buildConveyor(this.beltATex, 0x22c55e));
-        const convB = buildConveyor(this.beltBTex, 0xf97316);
-        convB.rotation.y = Math.PI / 2;
-        root.add(convB);
-
-        // --- Sensor Posts & Laser Beams (PH1, LS1, LS2) ---
-        const buildSensorPost = (x, z, height, ledY, beamDir) => {
-          const g = new THREE.Group();
-          g.position.set(x, 0, z);
-          addMesh(g, new THREE.BoxGeometry(0.12, 0.024, 0.12), mSteelDark, [0, 0.012, 0]);
-          addMesh(g, new THREE.BoxGeometry(0.045, height, 0.045), mAlum, [0, height / 2, 0]);
-          // Sensor housing
-          addMesh(g, new THREE.BoxGeometry(0.08, 0.08, 0.08), mSteelDark, [0, ledY, 0]);
-          const ledMat = new THREE.MeshStandardMaterial({ color: 0x3b82f6, emissive: 0x3b82f6, emissiveIntensity: 1.4 });
-          const led = new THREE.Mesh(new THREE.SphereGeometry(0.026, 12, 12), ledMat);
-          led.position.set(0, ledY + 0.048, 0);
-          g.add(led);
-
-          let beam = null;
-          if (beamDir) {
-            const beamMat = new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.55 });
-            beam = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.66, 8), beamMat);
-            if (beamDir === "x") {
-              beam.rotation.z = Math.PI / 2;
-              beam.position.set(0.35, ledY, 0);
-            } else {
-              beam.rotation.x = Math.PI / 2;
-              beam.position.set(0, ledY, 0.35);
-            }
-            g.add(beam);
-          }
-          root.add(g);
-          return { ledMat, beam };
-        };
-
-        this.ph1Vis = buildSensorPost(-0.36, 1.05, 0.72, 0.58, "x");
-        this.ls1Vis = buildSensorPost(-0.42, 1.05, 1.32, 1.24, null);
-        this.ls2Vis = buildSensorPost(1.05, -0.42, 1.32, 1.24, null);
-
-        // --- Two-Axis Pick & Place Robot (Factory I/O Crimson & Gunmetal Style) ---
-        // Bolted baseplate + heavy vertical column
-        addMesh(root, new THREE.BoxGeometry(0.38, 0.045, 0.38), mSteelDark, [0, 0.0225, 0]);
-        for (const [bx, bz] of [[-0.14,-0.14],[0.14,-0.14],[-0.14,0.14],[0.14,0.14]]) {
-          addMesh(root, new THREE.CylinderGeometry(0.018, 0.018, 0.06, 8), mChrome, [bx, 0.035, bz]);
-        }
-        addMesh(root, new THREE.BoxGeometry(0.17, 1.26, 0.17), mSteelDark, [0, 0.66, 0]);
-        addMesh(root, new THREE.CylinderGeometry(0.115, 0.125, 0.09, 20), mAlum, [0, 1.28, 0]);
-
-        // Rotary Arm Pivot (0 deg = +X Conv B, -90 deg = +Z Conv A)
-        this.armPivot = new THREE.Group();
-        this.armPivot.position.set(0, 1.32, 0);
-        root.add(this.armPivot);
-
-        // Crimson rotary motor housing + rear servo cylinder
-        addMesh(this.armPivot, new THREE.BoxGeometry(0.34, 0.23, 0.23), mRedPowder, [0.02, 0, 0]);
-        addMesh(this.armPivot, new THREE.CylinderGeometry(0.075, 0.075, 0.18, 16), mSteelDark, [-0.21, 0, 0], [0, 0, Math.PI / 2]);
-
-        // Dual chrome linear guide rods + aluminum central X-beam
-        addMesh(this.armPivot, new THREE.BoxGeometry(1.36, 0.085, 0.065), mAlum, [0.54, 0, 0]);
-        addMesh(this.armPivot, new THREE.CylinderGeometry(0.018, 0.018, 1.36, 12), mChrome, [0.54,  0.062, 0], [0, 0, Math.PI / 2]);
-        addMesh(this.armPivot, new THREE.CylinderGeometry(0.018, 0.018, 1.36, 12), mChrome, [0.54, -0.062, 0], [0, 0, Math.PI / 2]);
-        addMesh(this.armPivot, new THREE.BoxGeometry(0.04, 0.17, 0.12), mSteelDark, [1.22, 0, 0]);
-
-        // Sliding X-Carriage (x = 0.62 parked -> 1.05 X_Long extended)
-        this.xCarriage = new THREE.Group();
-        this.xCarriage.position.set(0.62, 0, 0);
-        this.armPivot.add(this.xCarriage);
-
-        addMesh(this.xCarriage, new THREE.BoxGeometry(0.20, 0.36, 0.20), mRedDark, [0, -0.02, 0]);
-        addMesh(this.xCarriage, new THREE.BoxGeometry(0.21, 0.04, 0.21), mSteelDark, [0,  0.16, 0]);
-        addMesh(this.xCarriage, new THREE.BoxGeometry(0.21, 0.04, 0.21), mSteelDark, [0, -0.20, 0]);
-
-        // Sliding Z-Rod + Pneumatic Cylinder + Suction Cup (y = 0 up -> -0.32 down)
-        this.zRod = new THREE.Group();
-        this.xCarriage.add(this.zRod);
-
-        // Main central stainless rod + twin guide rods + top bridge cap
-        addMesh(this.zRod, new THREE.CylinderGeometry(0.028, 0.028, 0.78, 14), mChrome, [0, 0.09, 0]);
-        addMesh(this.zRod, new THREE.CylinderGeometry(0.013, 0.013, 0.74, 10), mChrome, [0, 0.09,  0.065]);
-        addMesh(this.zRod, new THREE.CylinderGeometry(0.013, 0.013, 0.74, 10), mChrome, [0, 0.09, -0.065]);
-        addMesh(this.zRod, new THREE.BoxGeometry(0.08, 0.035, 0.17), mSteelDark, [0, 0.47, 0]);
-        // Gripper manifold & suction cup (bottom at y = -0.325)
-        addMesh(this.zRod, new THREE.BoxGeometry(0.11, 0.045, 0.11), mAlum, [0, -0.275, 0]);
-        this.cupMat = new THREE.MeshStandardMaterial({ color: 0x111827, emissive: 0x000000, roughness: 0.65 });
-        addMesh(this.zRod, new THREE.CylinderGeometry(0.055, 0.085, 0.045, 18), this.cupMat, [0, -0.305, 0]);
-
-        // Held Cardboard Box attached under suction cup (visible while SOL3 = 1)
-        this.heldBox = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.20, 0.26), boxMats);
-        this.heldBox.position.set(0, -0.425, 0);
-        this.heldBox.castShadow = true;
-        this.heldBox.visible = false;
-        this.zRod.add(this.heldBox);
-
-        // --- Industrial Switchboard Cabinet (Front-Center) ---
-        const panel = new THREE.Group();
-        panel.position.set(1.06, 0, 1.06);
-        panel.rotation.y = Math.PI / 4;
-        addMesh(panel, new THREE.BoxGeometry(0.18, 0.03, 0.18), mSteelDark, [0, 0.015, 0]);
-        addMesh(panel, new THREE.CylinderGeometry(0.042, 0.042, 0.68, 16), mAlum, [0, 0.35, 0]);
-        const faceTex = makePanelFaceTexture();
-        const panelSide = new THREE.MeshStandardMaterial({ color: 0xdbe2ea, metalness: 0.35, roughness: 0.42 });
-        const panelFront = new THREE.MeshStandardMaterial({ map: faceTex, metalness: 0.2, roughness: 0.45 });
-        const cab = new THREE.Mesh(
-          new THREE.BoxGeometry(0.40, 0.50, 0.20),
-          [panelSide, panelSide, panelSide, panelSide, panelFront, panelSide]
-        );
-        cab.position.set(0, 0.84, 0);
-        cab.castShadow = true;
-        panel.add(cab);
-
-        // Protruding 3D lamps & mushroom E-Stop
-        this.lampStartMat = new THREE.MeshStandardMaterial({ color: 0x14532d, emissive: 0x22c55e, emissiveIntensity: 0.0 });
-        this.lampStopMat  = new THREE.MeshStandardMaterial({ color: 0x7f1d1d, emissive: 0xef4444, emissiveIntensity: 1.3 });
-        this.lampEstopMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, emissive: 0xff1111, emissiveIntensity: 0.0 });
-        addMesh(panel, new THREE.CylinderGeometry(0.028, 0.028, 0.024, 16), this.lampStartMat, [-0.08, 0.94, 0.105], [Math.PI / 2, 0, 0]);
-        addMesh(panel, new THREE.CylinderGeometry(0.028, 0.028, 0.024, 16), this.lampStopMat,  [ 0.08, 0.94, 0.105], [Math.PI / 2, 0, 0]);
-        addMesh(panel, new THREE.CylinderGeometry(0.036, 0.026, 0.042, 18), this.lampEstopMat, [ 0.00, 0.73, 0.115], [Math.PI / 2, 0, 0]);
-        root.add(panel);
-
-        // --- Dynamic Cardboard Boxes ---
-        const makeBox = (pos, visible = true) => {
-          const b = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.20, 0.26), boxMats);
-          b.position.set(...pos);
-          b.castShadow = true;
-          b.receiveShadow = true;
-          b.visible = visible;
-          root.add(b);
-          return b;
-        };
-        this.boxA  = makeBox([0, 0.575, 1.75], true);
-        this.boxA2 = makeBox([0, 0.575, 2.38], true);
-        this.boxesB = [
-          { mesh: makeBox([1.05, 0.575, 0], false), active: false, x: 1.05, y: 0.575, vy: 0 },
-          { mesh: makeBox([1.05, 0.575, 0], false), active: false, x: 1.05, y: 0.575, vy: 0 }
-        ];
-        this.nextB = 0;
-
-        // HUD Tags
-        this.tM0   = document.getElementById("t-m0");
-        this.tLs1  = document.getElementById("t-ls1");
-        this.tLs2  = document.getElementById("t-ls2");
-        this.tPh1  = document.getElementById("t-ph1");
-        this.tSol3 = document.getElementById("t-sol3");
-        this.tHome = document.getElementById("t-home");
-        this.tEs   = document.getElementById("t-es");
-
-        // Kinematics & Timers
-        this.armAngle = 0;      // 0 = Conv B, -PI/2 = Conv A
-        this.xPos = 0.62;       // 0.62 parked -> 1.05 X_Long
-        this.zPos = 0.0;        // 0.0 up -> -0.32 Z_Pick down
-        this.sol3 = false;
-        this.boxAZ = 1.75;
-        this.boxAVisible = true;
-        this.rotateDelay = 0;
-        this.liftDelay = 0;
-        this.homeDelay = 0;
-      },
-
-      spawnBoxB() {
-        const b = this.boxesB[this.nextB];
-        this.nextB = (this.nextB + 1) % this.boxesB.length;
-        b.active = true;
-        b.x = 1.05;
-        b.y = 0.895;
-        b.vy = 0;
-        b.mesh.visible = true;
-        b.mesh.position.set(b.x, b.y, 0);
-      },
-
-      tick(time, dtMs) {
-        const dt = Math.min(dtMs / 1000, 0.05);
-        const HALF_PI = Math.PI / 2;
-
-        const ls1 = Math.abs(this.armAngle + HALF_PI) < 0.025 && this.xPos > 0.99;
-        const ls2 = Math.abs(this.armAngle) < 0.025 && this.xPos > 0.99;
-        const ph1 = this.boxAVisible && this.boxAZ <= 1.06;
-
-        let convARunning = false;
-        const convBRunning = PLC.m0 && !PLC.eStop;
-
-        // Conveyor B boxes + scrolling belt
-        if (convBRunning) this.beltBTex.offset.y += 1.35 * dt;
-        for (const b of this.boxesB) {
-          if (!b.active) continue;
-          if (!PLC.eStop) {
-            if (b.y > 0.575) {
-              b.vy -= 4.8 * dt;
-              b.y = Math.max(0.575, b.y + b.vy * dt);
-            } else if (PLC.m0) {
-              b.x += 0.54 * dt;
-              if (b.x > 2.46) {
-                b.active = false;
-                b.mesh.visible = false;
-              }
-            }
-          }
-          b.mesh.position.set(b.x, b.y, 0);
-        }
-
-        // ---- 11-Rung OpenPLC Logic ----
-        if (PLC.eStop) {
-          this.rotateDelay = 0;
-          this.liftDelay = 0;
-          this.homeDelay = 0;
-        } else if (PLC.homing) {
-          if (this.sol3) {
-            this.sol3 = false;
-            this.heldBox.visible = false;
-            if (ls2) this.spawnBoxB();
-          }
-          this.zPos = Math.min(0.0, this.zPos + 0.58 * dt);
-          this.xPos = Math.min(1.05, this.xPos + 0.68 * dt);
-          if (this.zPos >= -0.01) {
-            this.homeDelay += dt;
-            if (this.homeDelay >= 0.45) {
-              this.armAngle = Math.min(0, this.armAngle + 1.35 * dt);
-            }
-          }
-          if (Math.abs(this.armAngle) < 0.018) {
-            this.armAngle = 0;
-            this.homeDelay = 0;
-            PLC.homing = false;
-          }
-        } else if (PLC.m0) {
-          this.xPos = Math.min(1.05, this.xPos + 0.68 * dt);
-
-          if (!this.boxAVisible) {
-            this.boxAZ = 2.38;
-            this.boxAVisible = true;
-            this.boxA.visible = true;
-          }
-          // Rung 8: Conv_A runs only when M0 & !PH1 & LS1 & !SOL3
-          if (!ph1 && ls1 && !this.sol3) {
-            convARunning = true;
-            this.boxAZ = Math.max(1.05, this.boxAZ - 0.60 * dt);
-            this.beltATex.offset.y -= 1.50 * dt;
-          }
-          const qz = Math.min(2.44, Math.max(1.70, this.boxAZ + 0.62));
-          this.boxA.position.set(0, 0.575, this.boxAZ);
-          this.boxA2.position.set(0, 0.575, qz);
-
-          // Rung 7: Rotate CW to Conv A
-          if (!ls1 && !this.sol3 && this.xPos >= 1.03) {
-            this.rotateDelay += dt;
-            if (this.rotateDelay >= 0.5) {
-              this.armAngle = Math.max(-HALF_PI, this.armAngle - 1.35 * dt);
-            }
-          } else {
-            this.rotateDelay = 0;
-          }
-
-          // Rung 9 & 10: Z_Pick down + SOL3 Grab Latch
-          if (ls1 && ph1 && !this.sol3) {
-            this.zPos = Math.max(-0.32, this.zPos - 0.58 * dt);
-            if (this.zPos <= -0.315) {
-              this.sol3 = true;
-              this.boxAVisible = false;
-              this.boxA.visible = false;
-              this.heldBox.visible = true;
-              this.liftDelay = 0;
-            }
-          } else {
-            this.zPos = Math.min(0.0, this.zPos + 0.58 * dt);
-          }
-
-          // Rung 11: Rotate CCW to Conv B after Z lifts
-          if (this.sol3 && !ls2) {
-            this.liftDelay += dt;
-            if (this.liftDelay >= 0.6) {
-              this.armAngle = Math.min(0, this.armAngle + 1.35 * dt);
-            }
-          } else if (this.sol3 && ls2) {
-            this.sol3 = false;
-            this.heldBox.visible = false;
-            this.spawnBoxB();
-            this.liftDelay = 0;
-          }
-        } else {
-          this.zPos = Math.min(0.0, this.zPos + 0.58 * dt);
-          this.xPos = Math.max(0.62, this.xPos - 0.68 * dt);
-          this.rotateDelay = 0;
-          this.liftDelay = 0;
-        }
-
-        // Apply transforms
-        this.armPivot.rotation.y = this.armAngle;
-        this.xCarriage.position.x = this.xPos;
-        this.zRod.position.y = this.zPos;
-        this.cupMat.emissive.setHex(this.sol3 ? 0x22c55e : 0x000000);
-        this.cupMat.emissiveIntensity = this.sol3 ? 0.9 : 0;
-
-        // Update sensor LEDs, laser beam, and switchboard lamps
-        this.ph1Vis.ledMat.color.setHex(ph1 ? 0x22c55e : 0xef4444);
-        this.ph1Vis.ledMat.emissive.setHex(ph1 ? 0x22c55e : 0xef4444);
-        if (this.ph1Vis.beam) this.ph1Vis.beam.material.opacity = ph1 ? 0.12 : 0.58;
-
-        this.ls1Vis.ledMat.color.setHex(ls1 ? 0x22c55e : 0x3b82f6);
-        this.ls1Vis.ledMat.emissive.setHex(ls1 ? 0x22c55e : 0x3b82f6);
-        this.ls2Vis.ledMat.color.setHex(ls2 ? 0x22c55e : 0x3b82f6);
-        this.ls2Vis.ledMat.emissive.setHex(ls2 ? 0x22c55e : 0x3b82f6);
-
-        this.lampStartMat.emissiveIntensity = PLC.m0 ? 1.5 : 0.0;
-        this.lampStopMat.emissiveIntensity  = !PLC.m0 ? 1.3 : 0.0;
-        this.lampEstopMat.emissiveIntensity = PLC.eStop ? 2.0 : 0.0;
-
-        // Update HUD status tags
-        this.tM0.className   = PLC.m0 ? "tag on" : "tag";
-        this.tLs1.className  = ls1 ? "tag on" : "tag";
-        this.tLs2.className  = ls2 ? "tag on" : "tag";
-        this.tPh1.className  = ph1 ? "tag on" : "tag";
-        this.tSol3.className = this.sol3 ? "tag on" : "tag";
-        this.tHome.className = PLC.homing ? "tag on" : "tag";
-        this.tEs.className   = PLC.eStop ? "tag err" : "tag";
-      }
-    });
-
-    // --- UI & MindAR Wiring ---
     const sceneEl = document.querySelector("a-scene");
     const targetEntity = document.getElementById("target-entity");
     const cellRoot = document.getElementById("cell-root");
+    const portfolio = document.getElementById("portfolio");
     const statusEl = document.getElementById("status");
-    const startOverlay = document.getElementById("start-overlay");
     const fallbackModal = document.getElementById("fallback-modal");
     const fallbackVideo = document.getElementById("fallbackVideo");
+    const btnStart = document.getElementById("btn-start");
+    const navArBtn = document.getElementById("nav-ar-btn");
     const btnEstop = document.getElementById("btn-estop");
     const btnView = document.getElementById("btn-view");
+
+    let arStarted = false;
     let deskMode = false;
 
-    function startAR() {
-      const arSystem = sceneEl.systems["mindar-image-system"];
-      if (!arSystem) {
-        statusEl.textContent = "AR engine loading — tap Launch again";
-        startOverlay.style.display = "flex";
-        return;
-      }
-      statusEl.textContent = "Starting camera...";
-      statusEl.style.color = "#fbbf24";
-      arSystem.start();
+    function launchOrResumeAR() {
+      portfolio.style.display = "none";
+      if (arStarted) return;
+
+      const startSystem = () => {
+        const arSystem = sceneEl.systems["mindar-image-system"];
+        if (!arSystem) {
+          statusEl.textContent = "AR engine loading — tap Launch again";
+          portfolio.style.display = "block";
+          return;
+        }
+        arStarted = true;
+        btnStart.textContent = "Resume 3D PBR AR Camera";
+        navArBtn.textContent = "Resume AR";
+        statusEl.textContent = "Starting camera...";
+        statusEl.style.color = "#fbbf24";
+        arSystem.start();
+      };
+
+      if (sceneEl.hasLoaded) startSystem();
+      else sceneEl.addEventListener("loaded", startSystem, { once: true });
     }
 
-    document.getElementById("btn-start").addEventListener("click", () => {
-      startOverlay.style.display = "none";
-      if (sceneEl.hasLoaded) startAR();
-      else sceneEl.addEventListener("loaded", startAR, { once: true });
+    btnStart.addEventListener("click", launchOrResumeAR);
+    navArBtn.addEventListener("click", launchOrResumeAR);
+
+    document.getElementById("btn-portfolio").addEventListener("click", () => {
+      portfolio.style.display = "block";
+      portfolio.scrollTop = 0;
     });
 
     sceneEl.addEventListener("arReady", () => {
@@ -784,11 +526,13 @@
       statusEl.style.color = "#38bdf8";
     });
     sceneEl.addEventListener("arError", () => {
+      arStarted = false;
       statusEl.textContent = "Camera blocked — close other tabs & check permissions";
       statusEl.style.color = "#f87171";
     });
 
     function updateStatus() {
+      const PLC = window.PLC;
       if (PLC.eStop) {
         statusEl.textContent = "EMERGENCY STOP ACTIVE — PB1 Locked Out";
         statusEl.style.color = "#f87171";
@@ -804,16 +548,15 @@
       }
     }
 
-    document.getElementById("btn-pb1").addEventListener("click", () => { PLC.start(); updateStatus(); });
-    document.getElementById("btn-pb2").addEventListener("click", () => { PLC.stopHome(); updateStatus(); });
+    document.getElementById("btn-pb1").addEventListener("click", () => { window.PLC.start(); updateStatus(); });
+    document.getElementById("btn-pb2").addEventListener("click", () => { window.PLC.stopHome(); updateStatus(); });
     btnEstop.addEventListener("click", () => {
-      PLC.toggleEStop();
-      btnEstop.classList.toggle("latched", PLC.eStop);
-      btnEstop.textContent = PLC.eStop ? "Release E-Stop" : "E-Stop";
+      window.PLC.toggleEStop();
+      btnEstop.classList.toggle("latched", window.PLC.eStop);
+      btnEstop.textContent = window.PLC.eStop ? "Release E-Stop" : "E-Stop";
       updateStatus();
     });
 
-    // Toggle between Monitor 3/4 View (38 deg) and Flat Printed Paper View (90 deg upright)
     btnView.addEventListener("click", () => {
       deskMode = !deskMode;
       if (deskMode) {
@@ -828,9 +571,9 @@
     });
 
     targetEntity.addEventListener("targetFound", () => {
-      if (!PLC.autoStarted && !PLC.eStop) {
-        PLC.autoStarted = true;
-        PLC.start();
+      if (!window.PLC.autoStarted && !window.PLC.eStop) {
+        window.PLC.autoStarted = true;
+        window.PLC.start();
       }
       updateStatus();
     });
@@ -839,9 +582,7 @@
       statusEl.style.color = "#38bdf8";
     });
 
-    // Lazy-load 2D video only when requested
     function openFallback() {
-      startOverlay.style.display = "none";
       if (!fallbackVideo.src) fallbackVideo.src = fallbackVideo.dataset.src;
       fallbackModal.style.display = "flex";
       fallbackVideo.play().catch(() => {});
