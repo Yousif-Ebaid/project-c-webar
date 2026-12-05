@@ -3,8 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Yousif Mohamed Elsayed (3baid) — PLC Project (C) & Mechatronics Portfolio</title>
-  <meta name="description" content="Interactive 3D PBR WebAR Digital Twin of an Automated Rotary Pick-and-Place Robot (OpenPLC v4 + Factory I/O over Modbus TCP/IP). Engineered by Yousif Mohamed Elsayed." />
+  <title>Project (C) — Rotary Pick-and-Place 3D WebAR | Yousif Mohamed Elsayed</title>
+  <meta name="description" content="Interactive 3D PBR WebAR Digital Twin and Modbus TCP/IP simulation for PLC Project (C): Automated Rotary Pick-and-Place Robot. Engineered by Yousif Mohamed Elsayed, ERU Mechatronics." />
+
+  <!-- Deliberate Swiss Typography: Space Grotesk + Inter + IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
@@ -12,422 +17,750 @@
 
   <style>
     :root {
-      --bg: #030712;
-      --card: rgba(15, 23, 42, 0.86);
-      --border: rgba(148, 163, 184, 0.22);
-      --cyan: #38bdf8;
-      --blue: #0284c7;
-      --green: #22c55e;
-      --amber: #f59e0b;
-      --red: #ef4444;
-      --text: #f8fafc;
-      --sub: #cbd5e1;
-      --muted: #94a3b8;
+      --canvas: #F7F7F5;
+      --surface: #FFFFFF;
+      --ink: #111111;
+      --ink-sub: #4B4B48;
+      --ink-muted: #767671;
+      --hairline: #E2E2DD;
+      --hairline-strong: #C9C9C2;
+      --crimson: #B91C1C;
+      --crimson-soft: #FEF2F2;
+      --ok: #15803D;
+      --ok-soft: #F0FDF4;
+      --amber: #B45309;
+      --font-display: "Space Grotesk", system-ui, sans-serif;
+      --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-    html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; color: var(--text); }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    /* ===== PORTFOLIO OVERLAY ===== */
+    /* Keep root transparent so MindAR's camera feed behind canvas is never blocked */
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: transparent; color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =========================================================================
+       1. LIGHT SWISS INDUSTRIAL SHOWCASE OVERLAY
+       ========================================================================= */
     #portfolio {
       position: fixed; inset: 0; z-index: 30;
       overflow-y: auto; -webkit-overflow-scrolling: touch; scroll-behavior: smooth;
-      background-color: var(--bg);
-      background-image:
-        radial-gradient(circle at 12% 8%, rgba(2, 132, 199, 0.24), transparent 42%),
-        radial-gradient(circle at 88% 18%, rgba(34, 197, 94, 0.12), transparent 36%),
-        linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
-      background-size: auto, auto, 32px 32px, 32px 32px;
+      background: var(--canvas);
+      color: var(--ink);
     }
 
-    /* Sticky Top Navbar */
-    .navbar {
+    /* Minimal Single-Line Header */
+    .topbar {
       position: sticky; top: 0; z-index: 35;
-      background: rgba(3, 7, 18, 0.84); backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
+      background: rgba(247, 247, 245, 0.9);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--hairline);
     }
-    .nav-inner {
-      max-width: 920px; margin: 0 auto; padding: 10px 16px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    .topbar-inner {
+      max-width: 1120px; margin: 0 auto;
+      padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
     }
-    .brand { display: flex; align-items: center; gap: 9px; text-decoration: none; color: #fff; }
-    .brand-mark {
-      width: 34px; height: 34px; border-radius: 9px;
-      background: linear-gradient(135deg, var(--blue), #1e293b);
-      border: 1px solid rgba(56, 189, 248, 0.55);
-      display: grid; place-items: center; font-weight: 800; font-size: 0.85rem;
+    .wordmark {
+      text-decoration: none; color: var(--ink);
+      display: inline-flex; align-items: baseline; gap: 10px;
     }
-    .brand-txt { line-height: 1.15; }
-    .brand-txt strong { font-size: 0.86rem; display: block; }
-    .brand-txt span { font-size: 0.68rem; color: var(--cyan); font-weight: 600; }
+    .wordmark strong {
+      font-family: var(--font-display); font-size: 0.96rem; font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .wordmark span {
+      font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink-muted);
+      letter-spacing: 0.04em; text-transform: uppercase;
+    }
 
-    .nav-links { display: flex; align-items: center; gap: 14px; }
+    .nav-group { display: flex; align-items: center; gap: 24px; }
+    .nav-links { display: flex; align-items: center; gap: 22px; }
     .nav-links a {
-      text-decoration: none; font-size: 0.78rem; font-weight: 600; color: var(--sub);
+      text-decoration: none; font-size: 0.82rem; font-weight: 500;
+      color: var(--ink-sub); transition: color 0.14s ease;
     }
-    .nav-links a:hover { color: var(--cyan); }
-    @media (max-width: 640px) { .nav-links a { display: none; } }
+    .nav-links a:hover { color: var(--ink); }
 
-    .wrap {
-      max-width: 920px; margin: 0 auto; padding: 20px 16px 44px;
-      display: flex; flex-direction: column; gap: 16px;
+    /* Crisp Hardware Buttons (Sharp 2px corners, zero gradients) */
+    .ui-btn {
+      appearance: none; border: 1px solid transparent; border-radius: 2px;
+      font-family: var(--font-sans); font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+      text-decoration: none;
+    }
+    .ui-btn:active { transform: translateY(1px); }
+
+    .btn-dark {
+      background: var(--ink); color: #FFFFFF; border-color: var(--ink);
+      padding: 12px 22px; font-size: 0.86rem;
+    }
+    .btn-dark:hover { background: #262624; border-color: #262624; }
+
+    .btn-outline {
+      background: var(--surface); color: var(--ink); border-color: var(--hairline-strong);
+      padding: 12px 20px; font-size: 0.86rem;
+    }
+    .btn-outline:hover { border-color: var(--ink); }
+
+    .btn-nav {
+      padding: 8px 14px; font-size: 0.78rem;
+      font-family: var(--font-mono); letter-spacing: 0.02em;
     }
 
-    .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 16px; padding: 20px;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
+    /* Main Container */
+    .container {
+      max-width: 1120px; margin: 0 auto;
+      padding: 0 24px 80px;
     }
 
-    /* Hero */
-    .eyebrow {
-      display: inline-flex; align-items: center; gap: 7px;
-      font-size: 0.69rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
-      color: var(--cyan); background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 999px;
-      padding: 4px 11px; margin-bottom: 12px;
+    /* ----- HERO: WORK FIRST, GENEROUS WHITESPACE ----- */
+    .hero {
+      padding: 52px 0 44px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.15fr);
+      gap: 44px;
+      align-items: center;
+      border-bottom: 1px solid var(--hairline);
     }
-    .pulse {
-      width: 7px; height: 7px; border-radius: 50%; background: var(--green);
-      box-shadow: 0 0 8px var(--green);
+
+    .kicker {
+      font-family: var(--font-mono); font-size: 0.72rem; font-weight: 500;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--crimson); margin-bottom: 16px;
+      display: inline-flex; align-items: center; gap: 8px;
     }
-    .hero h2 {
-      font-size: clamp(1.35rem, 4vw, 2rem); font-weight: 800; line-height: 1.18;
+    .kicker::before {
+      content: ""; width: 16px; height: 1.5px; background: var(--crimson); display: inline-block;
+    }
+
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.1rem, 4.2vw, 3.35rem);
+      font-weight: 700; line-height: 1.04; letter-spacing: -0.035em;
+      color: var(--ink); margin-bottom: 18px;
+    }
+
+    .hero-lead {
+      font-size: 0.98rem; line-height: 1.62; color: var(--ink-sub);
+      max-width: 480px; margin-bottom: 28px;
+    }
+
+    .hero-actions {
+      display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px;
+    }
+
+    .hero-hint {
+      font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    /* Crisp White Hardware Media Plate (shows actual Factory I/O plant + 1-tap video) */
+    .media-plate {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      padding: 10px;
+    }
+    .plate-frame {
+      position: relative; overflow: hidden;
+      background: #141413; aspect-ratio: 16 / 9;
+      cursor: pointer;
+    }
+    .plate-frame img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      transition: transform 0.35s ease, opacity 0.25s ease;
+    }
+    .plate-frame:hover img { transform: scale(1.015); opacity: 0.92; }
+
+    .plate-play {
+      position: absolute; left: 14px; bottom: 14px;
+      background: rgba(17, 17, 17, 0.88); color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 2px; padding: 8px 13px;
+      font-family: var(--font-mono); font-size: 0.72rem; font-weight: 500;
+      letter-spacing: 0.04em; text-transform: uppercase;
+      display: inline-flex; align-items: center; gap: 8px;
+      cursor: pointer; transition: background-color 0.15s ease;
+    }
+    .plate-frame:hover .plate-play { background: var(--crimson); border-color: var(--crimson); }
+    .play-tri {
+      width: 0; height: 0;
+      border-top: 4.5px solid transparent;
+      border-bottom: 4.5px solid transparent;
+      border-left: 7px solid currentColor;
+    }
+
+    .plate-caption {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 10px 2px 2px;
+      font-family: var(--font-mono); font-size: 0.7rem; color: var(--ink-muted);
+    }
+
+    /* ----- INLINE SPEC STRIP (No Boxes) ----- */
+    .spec-strip {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--hairline);
+    }
+    .spec-item {
+      padding: 20px 18px 20px 0;
+      border-right: 1px solid var(--hairline);
+      padding-left: 18px;
+    }
+    .spec-item:first-child { padding-left: 0; }
+    .spec-item:last-child { border-right: none; }
+    .spec-lbl {
+      font-family: var(--font-mono); font-size: 0.68rem; text-transform: uppercase;
+      letter-spacing: 0.07em; color: var(--ink-muted); margin-bottom: 5px;
+    }
+    .spec-val {
+      font-family: var(--font-display); font-size: 1.05rem; font-weight: 600;
+      color: var(--ink); letter-spacing: -0.01em;
+    }
+
+    /* ----- SWISS EDITORIAL SECTION GRID (Left Label / Right Content) ----- */
+    .section {
+      padding: 60px 0;
+      border-bottom: 1px solid var(--hairline);
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 40px;
+      align-items: start;
+    }
+    .section:last-of-type { border-bottom: none; padding-bottom: 24px; }
+
+    .sec-rail { position: sticky; top: 82px; }
+    .sec-num {
+      font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600;
+      color: var(--crimson); letter-spacing: 0.06em; margin-bottom: 8px;
+    }
+    .sec-title {
+      font-family: var(--font-display); font-size: 1.35rem; font-weight: 700;
+      letter-spacing: -0.025em; line-height: 1.15; color: var(--ink);
+      margin-bottom: 8px;
+    }
+    .sec-desc { font-size: 0.84rem; line-height: 1.55; color: var(--ink-muted); }
+
+    /* ----- 01 / CONTROL ARCHITECTURE & DATASHEET TABLE ----- */
+    .arch-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr);
+      gap: 28px 36px; margin-bottom: 40px;
+    }
+    .arch-item {
+      border-top: 1px solid var(--hairline-strong);
+      padding-top: 14px;
+    }
+    .arch-item h3 {
+      font-family: var(--font-display); font-size: 0.98rem; font-weight: 600;
+      color: var(--ink); margin-bottom: 6px;
+    }
+    .arch-item p { font-size: 0.86rem; line-height: 1.58; color: var(--ink-sub); }
+    .arch-item code {
+      font-family: var(--font-mono); font-size: 0.78rem; color: var(--ink);
+      background: #ECECE7; padding: 1px 4px; border-radius: 2px;
+    }
+
+    /* Hardware Datasheet I/O Table with Core / Full Toggle */
+    .datasheet-head {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px;
+      padding-bottom: 12px; border-bottom: 1px solid var(--ink);
+    }
+    .datasheet-title {
+      font-family: var(--font-mono); font-size: 0.76rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink);
+    }
+    .seg-tabs {
+      display: inline-flex; border: 1px solid var(--hairline-strong);
+      background: var(--surface); border-radius: 2px; overflow: hidden;
+    }
+    .seg-btn {
+      border: none; background: transparent; cursor: pointer;
+      padding: 6px 12px; font-family: var(--font-mono); font-size: 0.71rem; font-weight: 500;
+      color: var(--ink-sub); transition: background-color 0.14s ease, color 0.14s ease;
+    }
+    .seg-btn.active { background: var(--ink); color: #FFFFFF; }
+
+    .tbl-wrap { overflow-x: auto; }
+    table.io-sheet {
+      width: 100%; border-collapse: collapse;
+      font-size: 0.82rem; background: var(--surface);
+      border-bottom: 1px solid var(--hairline-strong);
+    }
+    table.io-sheet th {
+      text-align: left; padding: 10px 12px;
+      font-family: var(--font-mono); font-size: 0.69rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted);
+      border-bottom: 1px solid var(--hairline);
+      background: var(--canvas);
+    }
+    table.io-sheet td {
+      padding: 9px 12px; border-bottom: 1px solid var(--hairline);
+      color: var(--ink-sub); vertical-align: middle;
+    }
+    table.io-sheet tr:last-child td { border-bottom: none; }
+    table.io-sheet td.mono { font-family: var(--font-mono); font-size: 0.78rem; color: var(--ink); }
+    table.io-sheet td.sym { font-family: var(--font-mono); font-size: 0.79rem; font-weight: 600; color: var(--ink); }
+    table.io-sheet tr.ext-row.hidden-row { display: none; }
+    .badge-core {
+      font-family: var(--font-mono); font-size: 0.68rem; color: var(--ink);
+      font-weight: 600;
+    }
+    .badge-ext {
+      font-family: var(--font-mono); font-size: 0.68rem; color: var(--ink-muted);
+    }
+
+    /* ----- 02 / ENGINEER, CREDENTIALS & QUIET WORK INDEX ----- */
+    .bio-lead {
+      font-family: var(--font-display); font-size: 1.25rem; font-weight: 500;
+      line-height: 1.42; letter-spacing: -0.015em; color: var(--ink);
+      max-width: 680px; margin-bottom: 24px;
+    }
+    .bio-lead span { color: var(--crimson); }
+
+    .cred-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 20px; padding: 20px 0 28px;
+      border-top: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+      margin-bottom: 34px;
+    }
+    .cred-block strong {
+      display: block; font-family: var(--font-mono); font-size: 0.69rem;
+      text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted);
+      margin-bottom: 5px;
+    }
+    .cred-block p { font-size: 0.84rem; line-height: 1.5; color: var(--ink); }
+
+    /* Quiet Numbered Selected Work Index (Restrained so Project C stays #1) */
+    .index-label {
+      font-family: var(--font-mono); font-size: 0.7rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-muted);
       margin-bottom: 10px;
     }
-    .hero p { font-size: 0.9rem; color: var(--sub); line-height: 1.55; max-width: 720px; margin-bottom: 16px; }
-    .cta-row { display: flex; flex-wrap: wrap; gap: 10px; }
-
-    .btn {
-      border: none; border-radius: 999px; padding: 9px 14px;
-      font-size: 0.8rem; font-weight: 700; cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-      transition: transform 0.12s ease;
+    .work-index { border-top: 1px solid var(--hairline-strong); margin-bottom: 32px; }
+    .work-row {
+      display: grid; grid-template-columns: 38px 1.25fr 1.6fr 96px;
+      gap: 14px; align-items: baseline;
+      padding: 13px 0; border-bottom: 1px solid var(--hairline);
     }
-    .btn:active { transform: scale(0.96); }
-    .btn-primary { background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; padding: 12px 22px; font-size: 0.9rem; }
-    .btn-secondary { background: #1e293b; color: #f8fafc; border: 1px solid #475569; padding: 12px 18px; font-size: 0.88rem; }
-    .btn-sm { padding: 7px 13px; font-size: 0.76rem; }
-
-    /* KPI Strip */
-    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-    @media (max-width: 600px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
-    .kpi {
-      background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border);
-      border-radius: 12px; padding: 12px; text-align: center;
-    }
-    .kpi strong { display: block; font-size: 1.05rem; color: #fff; }
-    .kpi span { font-size: 0.72rem; color: var(--muted); }
-
-    /* Section Headings & Grids */
-    .sec-head {
-      display: flex; align-items: baseline; justify-content: space-between;
-      gap: 8px; margin-bottom: 12px; flex-wrap: wrap;
-    }
-    .sec-label {
-      font-size: 0.74rem; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase;
-      color: var(--cyan);
-    }
-    .sec-note { font-size: 0.74rem; color: var(--muted); }
-
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); gap: 10px; }
-    .tile {
-      background: rgba(2, 6, 23, 0.62); border: 1px solid rgba(148, 163, 184, 0.16);
-      border-radius: 12px; padding: 13px 14px;
-    }
-    .tile h3 { font-size: 0.88rem; font-weight: 700; color: #fff; margin-bottom: 4px; }
-    .tile p { font-size: 0.8rem; color: var(--sub); line-height: 1.48; }
-    .tile-meta { font-size: 0.7rem; color: var(--cyan); font-weight: 700; margin-bottom: 5px; }
-    .tile.featured { border-color: rgba(56, 189, 248, 0.45); }
-
-    /* Collapsible I/O Drawer */
-    details.io-drawer {
-      margin-top: 12px; background: rgba(2, 6, 23, 0.62);
-      border: 1px solid rgba(148, 163, 184, 0.22); border-radius: 10px; padding: 10px 13px;
-    }
-    details.io-drawer summary {
-      cursor: pointer; font-size: 0.82rem; font-weight: 700; color: #e2e8f0;
-      list-style: none; display: flex; justify-content: space-between; align-items: center;
-    }
-    details.io-drawer summary::after { content: "+"; color: var(--cyan); font-size: 1.05rem; }
-    details.io-drawer[open] summary::after { content: "−"; }
-    .tbl-scroll { overflow-x: auto; margin-top: 10px; }
-    table.io-tbl { width: 100%; border-collapse: collapse; font-size: 0.75rem; font-family: ui-monospace, SFMono-Regular, monospace; }
-    table.io-tbl th, table.io-tbl td { text-align: left; padding: 6px 8px; border-bottom: 1px solid rgba(148, 163, 184, 0.14); }
-    table.io-tbl th { color: var(--cyan); }
-    table.io-tbl td { color: var(--sub); }
-    table.io-tbl td:first-child { color: #fff; font-weight: 700; }
-
-    /* About & Credentials */
-    .profile-top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 12px; }
-    .avatar {
-      width: 54px; height: 54px; border-radius: 14px; flex-shrink: 0;
-      background: linear-gradient(135deg, #0284c7, #0f172a);
-      border: 1px solid rgba(56, 189, 248, 0.55);
-      display: grid; place-items: center; font-weight: 800; font-size: 1.15rem; color: #fff;
-    }
-    .profile-top h3 { font-size: 1.08rem; font-weight: 800; color: #fff; }
-    .profile-top p { font-size: 0.82rem; color: var(--sub); margin-top: 2px; }
-
-    .cred-list {
-      list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 8px; margin-bottom: 13px; font-size: 0.79rem; color: var(--sub);
-    }
-    .cred-list li {
-      background: rgba(2, 6, 23, 0.52); border-left: 3px solid var(--cyan);
-      border-radius: 6px; padding: 8px 10px; line-height: 1.4;
-    }
-    .cred-list strong { color: #fff; display: block; font-size: 0.8rem; }
-
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-    .chip {
-      font-size: 0.72rem; font-weight: 600; color: #e2e8f0;
-      background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 999px; padding: 4px 10px;
+    .work-idx { font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink-muted); }
+    .work-name { font-family: var(--font-display); font-size: 0.92rem; font-weight: 600; color: var(--ink); }
+    .work-summary { font-size: 0.82rem; color: var(--ink-sub); line-height: 1.45; }
+    .work-year {
+      font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink-muted);
+      text-align: right;
     }
 
-    .links { display: flex; flex-wrap: wrap; gap: 8px; }
-    .ext-link {
-      text-decoration: none; font-size: 0.78rem; font-weight: 700;
-      color: #f8fafc; background: #1e293b; border: 1px solid #334155;
-      border-radius: 999px; padding: 8px 14px;
+    /* Direct Links & Copy Email */
+    .contact-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
     }
-    .ext-link.primary { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.45); color: var(--cyan); }
+    .link-chip {
+      text-decoration: none; font-family: var(--font-mono); font-size: 0.77rem; font-weight: 500;
+      color: var(--ink); background: var(--surface);
+      border: 1px solid var(--hairline-strong); border-radius: 2px;
+      padding: 9px 14px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+    }
+    .link-chip:hover { border-color: var(--ink); background: var(--ink); color: #FFFFFF; }
+    .link-chip.copied { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); }
 
-    .footer { text-align: center; font-size: 0.73rem; color: var(--muted); padding-top: 6px; }
+    /* Quiet Footer */
+    .footer {
+      max-width: 1120px; margin: 0 auto;
+      padding: 20px 24px 36px;
+      border-top: 1px solid var(--hairline);
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      font-family: var(--font-mono); font-size: 0.71rem; color: var(--ink-muted);
+    }
 
-    /* ===== LIVE AR HUD & CONTROLS ===== */
+    /* =========================================================================
+       2. LIVE 3D AR INSTRUMENT HUD (Precision Hardware UI)
+       ========================================================================= */
     #hud {
-      position: fixed; top: 10px; left: 50%; transform: translateX(-50%);
-      z-index: 20; width: 94%; max-width: 460px;
-      background: rgba(15, 23, 42, 0.86); backdrop-filter: blur(10px);
-      border: 1px solid rgba(148, 163, 184, 0.34); border-radius: 14px;
-      padding: 8px 12px;
+      position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
+      z-index: 20; width: 94%; max-width: 470px;
+      background: rgba(247, 247, 245, 0.92);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(17, 17, 17, 0.16); border-radius: 3px;
+      padding: 9px 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
     }
-    .hud-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    #hud h1 { font-size: 0.86rem; font-weight: 700; color: #fff; line-height: 1.2; }
-    .hud-credit { font-size: 0.67rem; color: var(--muted); margin-top: 1px; }
+    .hud-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding-bottom: 6px; border-bottom: 1px solid var(--hairline);
+    }
+    #hud h2 {
+      font-family: var(--font-display); font-size: 0.85rem; font-weight: 700;
+      color: var(--ink); letter-spacing: -0.01em; line-height: 1.15;
+    }
+    .hud-credit {
+      font-family: var(--font-mono); font-size: 0.64rem; color: var(--ink-muted);
+      letter-spacing: 0.03em; margin-top: 2px;
+    }
     #btn-portfolio {
-      background: rgba(56, 189, 248, 0.15); color: var(--cyan);
-      border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 999px;
-      padding: 5px 10px; font-size: 0.72rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+      background: var(--surface); color: var(--ink);
+      border: 1px solid var(--hairline-strong); border-radius: 2px;
+      padding: 5px 10px; font-family: var(--font-mono); font-size: 0.69rem; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
     }
-    #status { font-size: 0.74rem; color: var(--cyan); margin-top: 5px; text-align: center; }
-    #io-strip {
-      display: flex; justify-content: center; gap: 5px; flex-wrap: wrap;
-      margin-top: 5px; font-size: 0.66rem; font-family: ui-monospace, SFMono-Regular, monospace;
-    }
-    .tag { padding: 2px 6px; border-radius: 4px; background: #1e293b; color: #94a3b8; border: 1px solid #334155; }
-    .tag.on { background: #14532d; color: #4ade80; border-color: #22c55e; }
-    .tag.err { background: #7f1d1d; color: #fca5a5; border-color: #ef4444; }
+    #btn-portfolio:hover { border-color: var(--ink); }
 
+    #status {
+      font-family: var(--font-mono); font-size: 0.7rem; font-weight: 500;
+      color: var(--ink-sub); margin-top: 6px; text-align: center;
+    }
+    #io-strip {
+      display: flex; justify-content: center; gap: 4px; flex-wrap: wrap;
+      margin-top: 6px; font-family: var(--font-mono); font-size: 0.64rem;
+    }
+    /* Preserves twin.js className hooks: "tag", "tag on", "tag err" */
+    .tag {
+      padding: 2px 6px; border-radius: 2px;
+      background: #ECECE7; color: var(--ink-muted);
+      border: 1px solid #D6D6CF; font-weight: 500;
+    }
+    .tag.on {
+      background: var(--ok-soft); color: var(--ok);
+      border-color: #86EFAC; font-weight: 600;
+    }
+    .tag.err {
+      background: var(--crimson-soft); color: var(--crimson);
+      border-color: #FCA5A5; font-weight: 600;
+    }
+
+    /* Tactile Hardware Control Dock */
     #controls {
       position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
-      z-index: 20; display: flex; gap: 6px; flex-wrap: wrap; justify-content: center;
-      width: 96%; max-width: 480px;
+      z-index: 20; width: 95%; max-width: 480px;
+      background: rgba(17, 17, 17, 0.9);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 3px;
+      padding: 6px;
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
     }
-    #btn-pb1 { background: var(--green); color: #052e16; }
-    #btn-pb2 { background: var(--amber); color: #451a03; }
-    #btn-estop { background: var(--red); color: #fff; }
-    #btn-estop.latched { background: #7f1d1d; outline: 2px solid #fca5a5; }
-    #btn-view { background: var(--blue); color: #fff; }
-    #btn-fallback { background: #1e293b; color: #f8fafc; border: 1px solid #475569; }
+    .hmi-btn {
+      border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 2px;
+      background: #232321; color: #F7F7F5;
+      padding: 9px 4px; font-family: var(--font-mono); font-size: 0.67rem; font-weight: 600;
+      letter-spacing: 0.02em; text-transform: uppercase;
+      cursor: pointer; text-align: center;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+    .hmi-btn:active { transform: translateY(1px); }
+    #btn-pb1 { background: #14532D; border-color: #22C55E; color: #DCFCE7; }
+    #btn-pb2 { background: #451A03; border-color: #F59E0B; color: #FEF3C7; }
+    #btn-estop { background: var(--crimson); border-color: #EF4444; color: #FFFFFF; }
+    #btn-estop.latched { background: #450A0A; border-color: #FCA5A5; color: #FECACA; }
+    #btn-view { background: #1E293B; border-color: #64748B; color: #F8FAFC; }
+    #btn-fallback { background: #262624; border-color: #52524E; color: #E5E5E0; }
 
-    /* ===== 2D VIDEO MODAL ===== */
+    /* =========================================================================
+       3. CLEAN THEATER VIDEO MODAL (Lazy-Loaded demo.mp4)
+       ========================================================================= */
     #fallback-modal {
       position: fixed; inset: 0; z-index: 40;
-      background: rgba(2, 6, 23, 0.96);
+      background: rgba(17, 17, 17, 0.94);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
       display: none; flex-direction: column; align-items: center; justify-content: center;
-      gap: 12px; padding: 16px; text-align: center;
+      padding: 20px;
     }
+    .modal-inner {
+      width: 100%; max-width: 880px;
+      background: #141413; border: 1px solid #2E2E2B; border-radius: 3px;
+      padding: 14px;
+    }
+    .modal-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin-bottom: 12px;
+    }
+    .modal-bar strong {
+      font-family: var(--font-mono); font-size: 0.76rem; color: #F7F7F5;
+      letter-spacing: 0.04em; text-transform: uppercase;
+    }
+    #btn-close-fallback {
+      background: transparent; color: #D4D4CE; border: 1px solid #40403C;
+      border-radius: 2px; padding: 5px 11px;
+      font-family: var(--font-mono); font-size: 0.72rem; cursor: pointer;
+    }
+    #btn-close-fallback:hover { border-color: #FFFFFF; color: #FFFFFF; }
     #fallback-modal video {
-      width: 100%; max-width: 780px; border-radius: 12px;
-      border: 1px solid #334155; background: #000;
+      width: 100%; display: block; background: #000000;
+      border: 1px solid #262624; max-height: 74vh;
+    }
+    .modal-foot {
+      margin-top: 10px; font-family: var(--font-mono); font-size: 0.7rem;
+      color: #A3A39E; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    }
+
+    /* =========================================================================
+       RESPONSIVE REFINEMENTS (Mobile-First Polish)
+       ========================================================================= */
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; gap: 28px; padding: 32px 0 36px; }
+      .section { grid-template-columns: 1fr; gap: 24px; padding: 44px 0; }
+      .sec-rail { position: static; }
+      .cred-grid { grid-template-columns: 1fr; gap: 16px; }
+      .work-row { grid-template-columns: 32px 1fr; gap: 6px 12px; }
+      .work-summary { grid-column: 2; }
+      .work-year { grid-column: 2; text-align: left; }
+    }
+    @media (max-width: 680px) {
+      .topbar-inner { padding: 12px 16px; }
+      .nav-links { display: none; }
+      .wordmark span { display: none; }
+      .container { padding: 0 16px 56px; }
+      .spec-strip { grid-template-columns: repeat(2, 1fr); }
+      .spec-item { padding: 14px 12px 14px 0; border-right: none; border-bottom: 1px solid var(--hairline); }
+      .spec-item:nth-child(odd) { padding-right: 14px; border-right: 1px solid var(--hairline); }
+      .spec-item:nth-child(even) { padding-left: 14px; }
+      .spec-item:nth-last-child(-n+2) { border-bottom: none; }
+      .arch-grid { grid-template-columns: 1fr; gap: 22px; }
+      .hero-actions .ui-btn { flex: 1 1 155px; }
     }
   </style>
 </head>
 <body>
 
-  <!-- ================= PORTFOLIO LANDING & CREDITS ================= -->
+  <!-- =========================================================================
+       LIGHT SWISS INDUSTRIAL SHOWCASE
+       ========================================================================= -->
   <div id="portfolio">
-    <nav class="navbar">
-      <div class="nav-inner">
-        <a class="brand" href="#overview">
-          <div class="brand-mark">YE</div>
-          <div class="brand-txt">
-            <strong>Yousif Mohamed Elsayed</strong>
-            <span>3baid · Mechatronics Engineering</span>
-          </div>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="wordmark" href="#top">
+          <strong>Yousif Elsayed</strong>
+          <span>3baid · ERU Mechatronics</span>
         </a>
-        <div class="nav-links">
-          <a href="#architecture">Architecture</a>
-          <a href="#projects">Projects</a>
-          <a href="#about">About Me</a>
-          <button id="nav-ar-btn" class="btn btn-primary btn-sm">Launch 3D AR</button>
+        <div class="nav-group">
+          <nav class="nav-links" aria-label="Primary">
+            <a href="#system">Architecture</a>
+            <a href="#io-map">I/O Map</a>
+            <a href="#engineer">Engineer</a>
+          </nav>
+          <button id="nav-ar-btn" class="ui-btn btn-dark btn-nav">Launch 3D AR</button>
         </div>
       </div>
-    </nav>
+    </header>
 
-    <div class="wrap">
-      <!-- Hero Spotlight -->
-      <section id="overview" class="card hero">
-        <div class="eyebrow"><span class="pulse"></span> Live WebAR Digital Twin · PLC Project (C)</div>
-        <h2>Automated Rotary Pick-and-Place Cell</h2>
-        <p>
-          Interactive browser-based 3D Digital Twin engineered for my <strong>PLC &amp; Industrial Automation</strong> project at <strong>The Egyptian Russian University (ERU)</strong>. Point a phone camera at the printed Factory I/O target sheet to control the 11-rung <strong>OpenPLC v4</strong> cell in real time—or preview the split-screen Modbus TCP/IP simulation directly below.
-        </p>
-        <div class="cta-row">
-          <button id="btn-start" class="btn btn-primary">Launch 3D PBR AR Camera</button>
-          <button id="btn-start-fallback" class="btn btn-secondary">Watch Factory I/O + OpenPLC Video</button>
+    <main id="top" class="container">
+
+      <!-- HERO: PROJECT (C) AR + VIDEO FRONT & CENTER -->
+      <section class="hero">
+        <div>
+          <div class="kicker">PLC Project (C) · Interactive Digital Twin</div>
+          <h1>Automated Rotary Pick-and-Place Cell</h1>
+          <p class="hero-lead">
+            An 11-rung <strong>OpenPLC v4</strong> control system synchronized live with a 3D <strong>Factory I/O</strong> plant over Modbus TCP/IP—deployed here as a zero-app <strong>Three.js PBR WebAR</strong> experience with real-time HMI controls.
+          </p>
+          <div class="hero-actions">
+            <button id="btn-start" class="ui-btn btn-dark">Launch 3D AR Camera</button>
+            <button id="btn-start-fallback" class="ui-btn btn-outline">Watch Live Simulation</button>
+          </div>
+          <p class="hero-hint">
+            Mobile: tap Launch 3D AR and point at the printed Figure 1 target.<br />
+            Desktop: click the plant frame or Watch Live Simulation to view the Modbus run.
+          </p>
         </div>
+
+        <figure class="media-plate">
+          <div id="btn-plate-play" class="plate-frame" role="button" tabindex="0" aria-label="Play Factory I/O and OpenPLC live simulation video">
+            <img src="./target.png" alt="Factory I/O 90-degree L-layout rotary pick-and-place workcell with Conveyor A, Conveyor B, and control switchboard" />
+            <span class="plate-play"><span class="play-tri"></span> Play Live Modbus Run</span>
+          </div>
+          <figcaption class="plate-caption">
+            <span>FIG. 01 — 90° L-LAYOUT WORKCELL (AR TARGET)</span>
+            <span>FACTORY I/O + OPENPLC v4</span>
+          </figcaption>
+        </figure>
       </section>
 
-      <!-- Engineering KPIs -->
-      <div class="kpi-grid">
-        <div class="kpi"><strong>11 Rungs</strong><span>OpenPLC v4 Ladder</span></div>
-        <div class="kpi"><strong>17 I/O Points</strong><span>7 Inputs · 10 Outputs</span></div>
-        <div class="kpi"><strong>Modbus TCP</strong><span>Port 502 · Slave ID 1</span></div>
-        <div class="kpi"><strong>Zero-App AR</strong><span>MindAR + Three.js PBR</span></div>
+      <!-- 4-COLUMN INLINE SPEC STRIP -->
+      <div class="spec-strip" aria-label="Key system metrics">
+        <div class="spec-item">
+          <div class="spec-lbl">Control Logic</div>
+          <div class="spec-val">11 Rungs · IEC 61131-3</div>
+        </div>
+        <div class="spec-item">
+          <div class="spec-lbl">Modbus I/O</div>
+          <div class="spec-val">7 Inputs · 10 Outputs</div>
+        </div>
+        <div class="spec-item">
+          <div class="spec-lbl">Fieldbus Link</div>
+          <div class="spec-val">TCP/IP · Port 502</div>
+        </div>
+        <div class="spec-item">
+          <div class="spec-lbl">AR Stack</div>
+          <div class="spec-val">MindAR + Three.js PBR</div>
+        </div>
       </div>
 
-      <!-- Architecture & I/O Map -->
-      <section id="architecture" class="card">
-        <div class="sec-head">
-          <span class="sec-label">Project (C) Control Architecture</span>
-          <span class="sec-note">Factory I/O 3D Plant + OpenPLC Runtime v4</span>
-        </div>
-        <div class="grid-2">
-          <div class="tile">
-            <h3>90° L-Layout Kinematics</h3>
-            <p>Two-axis rotary pick-and-place arm transferring boxes from Feed Conveyor A (<code>LS1</code>/<code>PH1</code>) to Discharge Conveyor B (<code>LS2</code>) with automatic <code>X_Long</code> centering and <code>Z_Pick</code> vertical travel.</p>
-          </div>
-          <div class="tile">
-            <h3>Scan-Ordered Stop-to-Home</h3>
-            <p>Pressing <code>PB2</code> triggers a dedicated <code>Homing</code> latch evaluated above Master Run (<code>M0</code>)—lifting Z clear, rotating CCW to home (<code>LS2</code>), and retracting X while preventing mid-return restarts.</p>
-          </div>
-          <div class="tile">
-            <h3>Fail-Safe Emergency Stop</h3>
-            <p>Physical Normally Closed <code>E_Stop</code> (<code>%IX0.6</code>) wired as a fail-safe NO contact drops <code>M0</code>, <code>Homing</code>, and <code>X_Long</code> instantly, lights <code>E_light</code> (<code>%QX1.1</code>), and locks out <code>PB1</code> until released.</p>
-          </div>
-          <div class="tile">
-            <h3>Deadlock-Free Multi-Box Cycling</h3>
-            <p>Mutual CW/CCW interlocks (<code>SOL1</code>/<code>SOL2</code>), sealed suction grip (<code>SOL3</code>), and dedicated TON delays (<code>TON1</code> 1.0 s, <code>TON2/3</code> 1.5 s) keep continuous multi-box cycles jam-free.</p>
-          </div>
+      <!-- 01 / CONTROL ARCHITECTURE & DATASHEET I/O TABLE -->
+      <section id="system" class="section">
+        <div class="sec-rail">
+          <div class="sec-num">01 / SYSTEM</div>
+          <h2 class="sec-title">Control Architecture</h2>
+          <p class="sec-desc">
+            Deterministic ladder scan order engineered for multi-box throughput, clean homing, and hardware fail-safety.
+          </p>
         </div>
 
-        <details class="io-drawer">
-          <summary>Inspect Full 17-Point Modbus TCP/IP I/O Map (%IX0.0–%QX1.1)</summary>
-          <div class="tbl-scroll">
-            <table class="io-tbl">
-              <thead>
-                <tr><th>Symbol</th><th>OpenPLC</th><th>Lab Addr</th><th>Function</th></tr>
-              </thead>
-              <tbody>
-                <tr><td>PB1</td><td>%IX0.0</td><td>P00</td><td>Start Push Button (NO)</td></tr>
-                <tr><td>LS1</td><td>%IX0.1</td><td>P01</td><td>90° CW Limit Switch (Conveyor A)</td></tr>
-                <tr><td>LS2</td><td>%IX0.2</td><td>P02</td><td>0° CCW / Home Limit Switch (Conveyor B)</td></tr>
-                <tr><td>LS3</td><td>%IX0.3</td><td>P03</td><td>Gripper Grasp Confirmation (Detected)</td></tr>
-                <tr><td>PH1</td><td>%IX0.4</td><td>P04</td><td>Workpiece Photoelectric Sensor (PNP)</td></tr>
-                <tr><td>PB2</td><td>%IX0.5</td><td>Sim Ext.</td><td>Stop Push Button (Triggers Stop-to-Home)</td></tr>
-                <tr><td>E_Stop</td><td>%IX0.6</td><td>Sim Ext.</td><td>Emergency Stop (NC Hardware, 1 = Safe)</td></tr>
-                <tr><td>SOL1 / SOL2 / SOL3</td><td>%QX0.0–0.2</td><td>P40–P42</td><td>Rotate CW, Rotate CCW, Vacuum Grab</td></tr>
-                <tr><td>Conv_A / Conv_B</td><td>%QX0.3–0.4</td><td>Sim Ext.</td><td>Conveyor A Feed &amp; Conveyor B Discharge</td></tr>
-                <tr><td>Start / Stop Light</td><td>%QX0.5–0.6</td><td>Sim Ext.</td><td>Panel Run (Green) &amp; Stop (Red) Lamps</td></tr>
-                <tr><td>Z_Pick / X_Long</td><td>%QX0.7–1.0</td><td>Sim Ext.</td><td>Z-Axis Pick Extend &amp; X-Axis Belt Centering</td></tr>
-                <tr><td>E_light</td><td>%QX1.1</td><td>Sim Ext.</td><td>Emergency Stop Active Indicator Lamp</td></tr>
-              </tbody>
-            </table>
+        <div>
+          <div class="arch-grid">
+            <div class="arch-item">
+              <h3>90° Rotary Transfer Sequence</h3>
+              <p>Transfers parts from Feed Conveyor A (<code>LS1</code>, <code>PH1</code>) to Discharge Conveyor B (<code>LS2</code>) with automated <code>X_Long</code> belt-centering and <code>Z_Pick</code> vertical extension.</p>
+            </div>
+            <div class="arch-item">
+              <h3>Scan-Ordered Stop-to-Home</h3>
+              <p>Pressing <code>PB2</code> latches <code>Homing</code> above Master Run (<code>M0</code>), lifting Z clear, rotating CCW back to <code>LS2</code>, and retracting X while locking out mid-return restarts.</p>
+            </div>
+            <div class="arch-item">
+              <h3>Fail-Safe Emergency Stop</h3>
+              <p>Normally Closed physical <code>E_Stop</code> (<code>%IX0.6</code>) wired as a fail-safe NO contact drops <code>M0</code>, <code>Homing</code>, and <code>X_Long</code> immediately, drives <code>E_light</code>, and locks out <code>PB1</code>.</p>
+            </div>
+            <div class="arch-item">
+              <h3>Interlocks &amp; Dedicated Timers</h3>
+              <p>Mutual CW/CCW software interlocks (<code>SOL1</code>/<code>SOL2</code>), sealed vacuum grip (<code>SOL3</code>), and dedicated delays (<code>TON1</code> 1.0 s, <code>TON2/3</code> 1.5 s) prevent box slips and deadlocks.</p>
+            </div>
           </div>
-        </details>
-      </section>
 
-      <!-- Selected Engineering Portfolio Projects -->
-      <section id="projects" class="card">
-        <div class="sec-head">
-          <span class="sec-label">Featured Mechatronics Portfolio</span>
-          <span class="sec-note">Automation · Embedded Systems · Mechanical CAD</span>
-        </div>
-        <div class="grid-2">
-          <div class="tile featured">
-            <div class="tile-meta">INDUSTRIAL AUTOMATION · CURRENT SHOWCASE</div>
-            <h3>PLC Rotary Pick-and-Place Digital Twin</h3>
-            <p>End-to-end 11-rung OpenPLC v4 Ladder Logic synced live to Factory I/O over Modbus TCP/IP, paired with this custom procedural Three.js PBR WebAR experience.</p>
-          </div>
-          <div class="tile">
-            <div class="tile-meta">EMBEDDED &amp; IOT · ERU RECOGNIZED PROJECT</div>
-            <h3>ESP32 &amp; ESP-NOW Public Weather Station</h3>
-            <p>Led a 12-member engineering team under Dr. Omar Fathi building custom PCBs, a 100 m ESP-NOW telemetry link, cloud web dashboard, and indoor billboard display.</p>
-          </div>
-          <div class="tile">
-            <div class="tile-meta">MECHATRONIC DESIGN · FUSION 360 &amp; PETG</div>
-            <h3>2-Axis Motorized Pan-Tilt Camera Gimbal</h3>
-            <p>Designed, stress-simulated, and 3D-printed in PETG with NEMA 17 steppers, custom 6:1 and 4:1 spur gear reductions, and AS5600 magnetic encoders for closed-loop control.</p>
-          </div>
-          <div class="tile">
-            <div class="tile-meta">ROBOTICS &amp; CONTROL · DIY HARDWARE</div>
-            <h3>Autonomous 4WD Sumo Robot &amp; Smart Greenhouse</h3>
-            <p>Built a 3S2P BMS-powered competition sumo robot and an ESP32 IoT greenhouse with dual AM2320 sensors, capacitive soil probes, and 4-channel relay automation.</p>
+          <!-- Hardware Datasheet I/O Table -->
+          <div id="io-map">
+            <div class="datasheet-head">
+              <span class="datasheet-title">Modbus TCP/IP I/O Register Map · Slave ID 1</span>
+              <div class="seg-tabs" role="tablist" aria-label="Filter I/O rows">
+                <button id="tab-core" class="seg-btn active" type="button" role="tab" aria-selected="true">Core Lab (8 pts)</button>
+                <button id="tab-full" class="seg-btn" type="button" role="tab" aria-selected="false">Full Modbus (17 pts)</button>
+              </div>
+            </div>
+
+            <div class="tbl-wrap">
+              <table class="io-sheet">
+                <thead>
+                  <tr>
+                    <th>Symbol</th>
+                    <th>OpenPLC</th>
+                    <th>Lab Addr</th>
+                    <th>Scope</th>
+                    <th>Function</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td class="sym">PB1</td><td class="mono">%IX0.0</td><td class="mono">P00</td><td><span class="badge-core">Core</span></td><td>Start push button (NO)</td></tr>
+                  <tr><td class="sym">LS1</td><td class="mono">%IX0.1</td><td class="mono">P01</td><td><span class="badge-core">Core</span></td><td>90° CW position limit switch (Conveyor A)</td></tr>
+                  <tr><td class="sym">LS2</td><td class="mono">%IX0.2</td><td class="mono">P02</td><td><span class="badge-core">Core</span></td><td>0° CCW / Home limit switch (Conveyor B)</td></tr>
+                  <tr><td class="sym">LS3</td><td class="mono">%IX0.3</td><td class="mono">P03</td><td><span class="badge-core">Core</span></td><td>Gripper grasp confirmation (Detected)</td></tr>
+                  <tr><td class="sym">PH1</td><td class="mono">%IX0.4</td><td class="mono">P04</td><td><span class="badge-core">Core</span></td><td>Conveyor A workpiece photoelectric sensor (PNP)</td></tr>
+                  <tr class="ext-row hidden-row"><td class="sym">PB2</td><td class="mono">%IX0.5</td><td class="mono">—</td><td><span class="badge-ext">Sim Ext.</span></td><td>Stop push button (triggers Stop-to-Home)</td></tr>
+                  <tr class="ext-row hidden-row"><td class="sym">E_Stop</td><td class="mono">%IX0.6</td><td class="mono">—</td><td><span class="badge-ext">Sim Ext.</span></td><td>Emergency Stop (NC hardware, 1 = Safe)</td></tr>
+                  <tr><td class="sym">SOL1</td><td class="mono">%QX0.0</td><td class="mono">P40</td><td><span class="badge-core">Core</span></td><td>Clockwise rotation solenoid (toward Conv. A)</td></tr>
+                  <tr><td class="sym">SOL2</td><td class="mono">%QX0.1</td><td class="mono">P41</td><td><span class="badge-core">Core</span></td><td>Counterclockwise rotation solenoid (to Conv. B)</td></tr>
+                  <tr><td class="sym">SOL3</td><td class="mono">%QX0.2</td><td class="mono">P42</td><td><span class="badge-core">Core</span></td><td>Vacuum gripper grasp / release solenoid</td></tr>
+                  <tr class="ext-row hidden-row"><td class="sym">Conv_A</td><td class="mono">%QX0.3</td><td class="mono">—</td><td><span class="badge-ext">Sim Ext.</span></td><td>Feed Conveyor A belt motor</td></tr>
+                  <tr class="ext-row hidden-row"><td class="sym">Conv_B</td><td class="mono">%QX0.4</td><td class="mono">—</td><td><span class="badge-ext">Sim Ext.</span></td><td>Discharge Conveyor B belt motor</td></tr>
+                  <tr class="ext-row hidden-row"><td class="sym">Start_Light</td><td class="mono">%QX0.5</td><td class="mono">—</td><td><span class="badge-ext">Sim Ext.</span></td><td>Panel running indicator lamp (Green)</td></tr>
+                  <tr class="ext-row hidden-row"><td class="sym">Stop_Light</td><td class="mono">%QX0.6</td><td class="mono">—</td><td><span class="badge-ext">Sim Ext.</span></td><td>Panel stopped indicator lamp (Red)</td></tr>
+                  <tr class="ext-row hidden-row"><td class="sym">Z_Pick</td><td class="mono">%QX0.7</td><td class="mono">—</td><td><span class="badge-ext">Sim Ext.</span></td><td>Z-axis downward pick extend</td></tr>
+                  <tr class="ext-row hidden-row"><td class="sym">X_Long</td><td class="mono">%QX1.0</td><td class="mono">—</td><td><span class="badge-ext">Sim Ext.</span></td><td>X-axis horizontal reach extension</td></tr>
+                  <tr class="ext-row hidden-row"><td class="sym">E_light</td><td class="mono">%QX1.1</td><td class="mono">—</td><td><span class="badge-ext">Sim Ext.</span></td><td>Emergency Stop active indicator lamp</td></tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- About & Credits -->
-      <section id="about" class="card">
-        <div class="sec-head">
-          <span class="sec-label">Designed &amp; Engineered By</span>
-          <span class="sec-note">Portfolio &amp; Contact</span>
+      <!-- 02 / ENGINEER, CREDENTIALS & CONCISE WORK INDEX -->
+      <section id="engineer" class="section">
+        <div class="sec-rail">
+          <div class="sec-num">02 / ENGINEER</div>
+          <h2 class="sec-title">Yousif Mohamed Elsayed</h2>
+          <p class="sec-desc">
+            Mechatronics Engineering undergraduate focused on PLC automation, embedded hardware, and CAD prototyping.
+          </p>
         </div>
-        <div class="profile-top">
-          <div class="avatar">YE</div>
-          <div>
-            <h3>Yousif Mohamed Elsayed <span style="color:var(--cyan);font-size:0.86rem;">(3baid)</span></h3>
-            <p>3rd-Year Mechatronics Engineering Student · The Egyptian Russian University (ERU) · 3.36 CGPA</p>
+
+        <div>
+          <p class="bio-lead">
+            Third-year <strong>Mechatronics Engineering</strong> student at <span>The Egyptian Russian University (ERU)</span>, combining industrial PLC control, custom PCB/ESP32 design, and mechanical CAD to ship working hardware.
+          </p>
+
+          <div class="cred-grid">
+            <div class="cred-block">
+              <strong>Education</strong>
+              <p>B.Sc. Mechatronics Engineering, ERU — 3.36 CGPA (ID: 2311411)</p>
+            </div>
+            <div class="cred-block">
+              <strong>Automation Diploma</strong>
+              <p>Industrial Automation Diploma, Edges For Training — Excellent</p>
+            </div>
+            <div class="cred-block">
+              <strong>Leadership</strong>
+              <p>Technical Team Lead &amp; Robotics Instructor, Huawei ICT Academy (ERU)</p>
+            </div>
           </div>
-        </div>
 
-        <ul class="cred-list">
-          <li><strong>Industrial Automation Diploma</strong>Edges For Training (Summer 2025) — Graduated with Excellent evaluation.</li>
-          <li><strong>Technical Team Lead &amp; Robotics Instructor</strong>Huawei ICT Academy at ERU (2025–2026) — Taught 6-week hands-on robotics course (ages 8–14) &amp; authored RC race rulebook.</li>
-          <li><strong>Global Hackatom Egypt 2026 (Rosatom)</strong>Competed with an autonomous dark-factory navigation robotics concept.</li>
-          <li><strong>Technical Training (2026)</strong>Solar PV systems, hydraulic pumping design, industrial PCB fabrication workflow &amp; troubleshooting.</li>
-        </ul>
+          <div class="index-label">Selected Earlier Work</div>
+          <div class="work-index">
+            <div class="work-row">
+              <span class="work-idx">01</span>
+              <span class="work-name">2-Axis Pan-Tilt Camera Gimbal</span>
+              <span class="work-summary">Fusion 360 static-stress simulated &amp; PETG-printed gimbal with NEMA 17 steppers, 6:1 / 4:1 spur gears, and AS5600 encoders.</span>
+              <span class="work-year">2026</span>
+            </div>
+            <div class="work-row">
+              <span class="work-idx">02</span>
+              <span class="work-name">ERU Public Weather Station</span>
+              <span class="work-summary">Led a 12-member team (supervised by Dr. Omar Fathi) building custom PCBs, 100 m ESP-NOW telemetry, web dashboard, and indoor display.</span>
+              <span class="work-year">2026</span>
+            </div>
+            <div class="work-row">
+              <span class="work-idx">03</span>
+              <span class="work-name">4WD Sumo Robot &amp; IoT Greenhouse</span>
+              <span class="work-summary">3S2P BMS-powered wedge sumo robot and ESP32 relay-controlled greenhouse with dual AM2320 &amp; capacitive moisture sensors.</span>
+              <span class="work-year">2025–26</span>
+            </div>
+          </div>
 
-        <div class="chips">
-          <span class="chip">OpenPLC / IEC 61131-3</span>
-          <span class="chip">Factory I/O &amp; Modbus TCP</span>
-          <span class="chip">C++ / Python / MATLAB</span>
-          <span class="chip">ESP32 / Arduino / LoRa</span>
-          <span class="chip">SOLIDWORKS &amp; Fusion 360</span>
-          <span class="chip">KiCad &amp; Altium PCB</span>
-          <span class="chip">Three.js / WebAR</span>
-        </div>
-
-        <div class="links">
-          <a class="ext-link primary" href="https://github.com/Yousif-Ebaid/project-c-webar" target="_blank" rel="noopener">Project Source Code</a>
-          <a class="ext-link" href="https://github.com/Yousif-Ebaid" target="_blank" rel="noopener">GitHub (@Yousif-Ebaid)</a>
-          <!-- Replace these two placeholders with your real LinkedIn URL and email -->
-          <a class="ext-link" href="https://www.linkedin.com/in/YOUR-LINKEDIN-HANDLE" target="_blank" rel="noopener">LinkedIn</a>
-          <a class="ext-link" href="mailto:YOUR-EMAIL@example.com">Email Me</a>
+          <div class="contact-bar">
+            <a class="link-chip" href="https://github.com/Yousif-Ebaid/project-c-webar" target="_blank" rel="noopener">Source Repo ↗</a>
+            <a class="link-chip" href="https://github.com/Yousif-Ebaid" target="_blank" rel="noopener">GitHub ↗</a>
+            <a class="link-chip" href="https://www.linkedin.com/in/yousif-ebaid" target="_blank" rel="noopener">LinkedIn ↗</a>
+            <a class="link-chip" href="mailto:yousif.ebaid@gmail.com">yousif.ebaid@gmail.com</a>
+            <button id="btn-copy-email" class="link-chip" type="button">Copy Email</button>
+          </div>
         </div>
       </section>
 
-      <div class="footer">
-        © 2026 Yousif Mohamed Elsayed (3baid) · Mechatronics Engineering, ERU · Built with OpenPLC v4, Factory I/O &amp; Three.js
-      </div>
-    </div>
+    </main>
+
+    <footer class="footer">
+      <span>© 2026 YOUSIF MOHAMED ELSAYED (3BAID) · ERU MECHATRONICS</span>
+      <span>OPENPLC v4 · FACTORY I/O · THREE.JS PBR</span>
+    </footer>
   </div>
 
-  <!-- ================= LIVE AR HUD ================= -->
+  <!-- =========================================================================
+       LIVE 3D AR INSTRUMENT HUD
+       ========================================================================= -->
   <div id="hud">
     <div class="hud-row">
       <div>
-        <h1>Project (C): Rotary Pick-and-Place Twin</h1>
-        <div class="hud-credit">Engineered by Yousif Mohamed Elsayed (3baid) · ERU</div>
+        <h2>PROJECT (C) — 3D DIGITAL TWIN</h2>
+        <div class="hud-credit">YOUSIF ELSAYED (3BAID) · ERU MECHATRONICS</div>
       </div>
-      <button id="btn-portfolio">Portfolio</button>
+      <button id="btn-portfolio" type="button">← Overview</button>
     </div>
-    <div id="status">Tap Launch to start AR camera</div>
+    <div id="status">Tap Launch 3D AR to start camera</div>
     <div id="io-strip">
       <span id="t-m0" class="tag">M0</span>
       <span id="t-ls1" class="tag">LS1</span>
@@ -439,24 +772,34 @@
     </div>
   </div>
 
-  <!-- ================= BOTTOM HMI CONTROLS ================= -->
   <div id="controls">
-    <button id="btn-pb1" class="btn">PB1 Start</button>
-    <button id="btn-pb2" class="btn">PB2 Home</button>
-    <button id="btn-estop" class="btn">E-Stop</button>
-    <button id="btn-view" class="btn">Desk Mode: 90°</button>
-    <button id="btn-fallback" class="btn">2D Video</button>
+    <button id="btn-pb1" class="hmi-btn" type="button">PB1</button>
+    <button id="btn-pb2" class="hmi-btn" type="button">Home</button>
+    <button id="btn-estop" class="hmi-btn" type="button">E-Stop</button>
+    <button id="btn-view" class="hmi-btn" type="button">90° Desk</button>
+    <button id="btn-fallback" class="hmi-btn" type="button">Video</button>
   </div>
 
-  <!-- ================= 2D VIDEO MODAL ================= -->
-  <div id="fallback-modal">
-    <h2 style="font-size:1.05rem;">Project (C) — Live Factory I/O + OpenPLC v4 Recording</h2>
-    <p style="font-size:0.8rem;color:#94a3b8;max-width:600px;">Split-screen Modbus TCP/IP run verifying multi-box cycling, Stop-to-Home return, and Emergency Stop lockout.</p>
-    <video id="fallbackVideo" data-src="./demo.mp4" controls playsinline webkit-playsinline preload="none"></video>
-    <button id="btn-close-fallback" class="btn" style="background:#ef4444;color:#fff;">Close Video</button>
+  <!-- =========================================================================
+       THEATER VIDEO MODAL (LAZY-LOADED demo.mp4)
+       ========================================================================= -->
+  <div id="fallback-modal" role="dialog" aria-modal="true" aria-label="Live simulation video">
+    <div class="modal-inner">
+      <div class="modal-bar">
+        <strong>Project (C) · Factory I/O + OpenPLC v4 Live Run</strong>
+        <button id="btn-close-fallback" type="button">Close [ESC]</button>
+      </div>
+      <video id="fallbackVideo" data-src="./demo.mp4" controls playsinline webkit-playsinline preload="none"></video>
+      <div class="modal-foot">
+        <span>MODBUS TCP/IP · PORT 502 · 11-RUNG LADDER DEBUGGER</span>
+        <span>ENGINEERED BY YOUSIF MOHAMED ELSAYED</span>
+      </div>
+    </div>
   </div>
 
-  <!-- ================= MINDAR + PBR 3D SCENE ================= -->
+  <!-- =========================================================================
+       MINDAR + THREE.JS PBR 3D SCENE (Powered by twin.js)
+       ========================================================================= -->
   <a-scene
     mindar-image="imageTargetSrc: ./targets.mind; autoStart: false; uiScanning: yes; filterMinCF: 0.0004; filterBeta: 0.0015;"
     color-space="sRGB"
@@ -486,10 +829,12 @@
     const navArBtn = document.getElementById("nav-ar-btn");
     const btnEstop = document.getElementById("btn-estop");
     const btnView = document.getElementById("btn-view");
+    const btnCopyEmail = document.getElementById("btn-copy-email");
 
     let arStarted = false;
     let deskMode = false;
 
+    // --- Seamless Showcase <-> Live 3D AR Switching ---
     function launchOrResumeAR() {
       portfolio.style.display = "none";
       if (arStarted) return;
@@ -502,10 +847,10 @@
           return;
         }
         arStarted = true;
-        btnStart.textContent = "Resume 3D PBR AR Camera";
+        btnStart.textContent = "Resume 3D AR Camera";
         navArBtn.textContent = "Resume AR";
         statusEl.textContent = "Starting camera...";
-        statusEl.style.color = "#fbbf24";
+        statusEl.style.color = "#B45309";
         arSystem.start();
       };
 
@@ -522,29 +867,30 @@
     });
 
     sceneEl.addEventListener("arReady", () => {
-      statusEl.textContent = "Camera active — point at Factory I/O figure";
-      statusEl.style.color = "#38bdf8";
+      statusEl.textContent = "Camera ready — aim at Figure 1 target";
+      statusEl.style.color = "#4B4B48";
     });
     sceneEl.addEventListener("arError", () => {
       arStarted = false;
-      statusEl.textContent = "Camera blocked — close other tabs & check permissions";
-      statusEl.style.color = "#f87171";
+      statusEl.textContent = "Camera blocked — close other AR tabs & check permissions";
+      statusEl.style.color = "#B91C1C";
     });
 
+    // --- Live PLC HMI Controls ---
     function updateStatus() {
       const PLC = window.PLC;
       if (PLC.eStop) {
-        statusEl.textContent = "EMERGENCY STOP ACTIVE — PB1 Locked Out";
-        statusEl.style.color = "#f87171";
+        statusEl.textContent = "E-STOP ACTIVE — PB1 LOCKED OUT";
+        statusEl.style.color = "#B91C1C";
       } else if (PLC.homing) {
-        statusEl.textContent = "Homing to Conveyor B (LS2)...";
-        statusEl.style.color = "#fbbf24";
+        statusEl.textContent = "HOMING TO CONVEYOR B (LS2)...";
+        statusEl.style.color = "#B45309";
       } else if (PLC.m0) {
-        statusEl.textContent = "3D Twin Running — Test PB2 Home or E-Stop";
-        statusEl.style.color = "#4ade80";
+        statusEl.textContent = "RUNNING — TEST HOME OR E-STOP";
+        statusEl.style.color = "#15803D";
       } else {
-        statusEl.textContent = "3D Twin Stopped — Tap PB1 Start";
-        statusEl.style.color = "#38bdf8";
+        statusEl.textContent = "STOPPED — TAP PB1 TO START";
+        statusEl.style.color = "#4B4B48";
       }
     }
 
@@ -553,7 +899,7 @@
     btnEstop.addEventListener("click", () => {
       window.PLC.toggleEStop();
       btnEstop.classList.toggle("latched", window.PLC.eStop);
-      btnEstop.textContent = window.PLC.eStop ? "Release E-Stop" : "E-Stop";
+      btnEstop.textContent = window.PLC.eStop ? "Release" : "E-Stop";
       updateStatus();
     });
 
@@ -562,11 +908,11 @@
       if (deskMode) {
         cellRoot.setAttribute("rotation", "90 0 0");
         cellRoot.setAttribute("position", "0 -0.02 0.02");
-        btnView.textContent = "Monitor Mode: 38°";
+        btnView.textContent = "38° View";
       } else {
         cellRoot.setAttribute("rotation", "38 0 0");
         cellRoot.setAttribute("position", "0 -0.02 0.06");
-        btnView.textContent = "Desk Mode: 90°";
+        btnView.textContent = "90° Desk";
       }
     });
 
@@ -578,20 +924,69 @@
       updateStatus();
     });
     targetEntity.addEventListener("targetLost", () => {
-      statusEl.textContent = "Camera active — point at Factory I/O figure";
-      statusEl.style.color = "#38bdf8";
+      statusEl.textContent = "Camera ready — aim at Figure 1 target";
+      statusEl.style.color = "#4B4B48";
     });
 
-    function openFallback() {
+    // --- Core Lab (8 pts) vs Full Modbus (17 pts) Datasheet Filter ---
+    const tabCore = document.getElementById("tab-core");
+    const tabFull = document.getElementById("tab-full");
+    const extRows = document.querySelectorAll(".ext-row");
+
+    function setIoTab(showFull) {
+      extRows.forEach((r) => r.classList.toggle("hidden-row", !showFull));
+      tabCore.classList.toggle("active", !showFull);
+      tabFull.classList.toggle("active", showFull);
+      tabCore.setAttribute("aria-selected", String(!showFull));
+      tabFull.setAttribute("aria-selected", String(showFull));
+    }
+    tabCore.addEventListener("click", () => setIoTab(false));
+    tabFull.addEventListener("click", () => setIoTab(true));
+
+    // --- Lazy-Loaded Video Theater Modal ---
+    function openVideoModal() {
       if (!fallbackVideo.src) fallbackVideo.src = fallbackVideo.dataset.src;
       fallbackModal.style.display = "flex";
       fallbackVideo.play().catch(() => {});
     }
-    document.getElementById("btn-fallback").addEventListener("click", openFallback);
-    document.getElementById("btn-start-fallback").addEventListener("click", openFallback);
-    document.getElementById("btn-close-fallback").addEventListener("click", () => {
+    function closeVideoModal() {
       fallbackVideo.pause();
       fallbackModal.style.display = "none";
+    }
+
+    document.getElementById("btn-fallback").addEventListener("click", openVideoModal);
+    document.getElementById("btn-start-fallback").addEventListener("click", openVideoModal);
+    const platePlay = document.getElementById("btn-plate-play");
+    platePlay.addEventListener("click", openVideoModal);
+    platePlay.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openVideoModal(); }
+    });
+    document.getElementById("btn-close-fallback").addEventListener("click", closeVideoModal);
+    fallbackModal.addEventListener("click", (e) => {
+      if (e.target === fallbackModal) closeVideoModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && fallbackModal.style.display === "flex") closeVideoModal();
+    });
+
+    // --- One-Click Copy Email ---
+    btnCopyEmail.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText("yousif.ebaid@gmail.com");
+      } catch {
+        const tmp = document.createElement("textarea");
+        tmp.value = "yousif.ebaid@gmail.com";
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand("copy");
+        document.body.removeChild(tmp);
+      }
+      btnCopyEmail.textContent = "Copied ✓";
+      btnCopyEmail.classList.add("copied");
+      setTimeout(() => {
+        btnCopyEmail.textContent = "Copy Email";
+        btnCopyEmail.classList.remove("copied");
+      }, 2000);
     });
   </script>
 </body>
