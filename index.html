@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>Project (C) — Rotary Pick-and-Place 3D WebAR | Yousif Mohamed Elsayed</title>
-  <meta name="description" content="Interactive 3D PBR WebAR Digital Twin, video documentation, and Modbus TCP/IP simulation for PLC Project (C): Automated Rotary Pick-and-Place Robot. Engineered by Yousif Mohamed Elsayed, ERU Mechatronics." />
+  <meta name="description" content="Interactive 3D PBR WebAR Digital Twin, video documentation, and Modbus TCP/IP simulation for MEN404 PLC Project (C): Automated Rotary Pick-and-Place Robot. Engineered by Yousif Mohamed Elsayed, ERU Mechatronics." />
 
   <!-- Swiss Typography: Space Grotesk + Inter + IBM Plex Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -456,11 +456,52 @@
     }
     .photo-cap { font-size: 0.78rem; color: var(--ink-sub); line-height: 1.45; }
 
-    /* ----- 03 / ENGINEER, CREDENTIALS & QUIET WORK INDEX ----- */
+    /* ----- 03 / ENGINEER, PORTRAIT, SUPERVISION & WORK INDEX ----- */
+    .bio-header {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      margin-bottom: 26px;
+    }
+    .portrait-frame {
+      position: relative;
+      flex-shrink: 0;
+      width: 112px;
+      height: 112px;
+      background: var(--surface);
+      border: 1px solid var(--hairline-strong);
+      padding: 5px;
+    }
+    .portrait-frame::before,
+    .portrait-frame::after {
+      content: "";
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      pointer-events: none;
+    }
+    .portrait-frame::before {
+      top: -1px; left: -1px;
+      border-top: 2px solid var(--crimson);
+      border-left: 2px solid var(--crimson);
+    }
+    .portrait-frame::after {
+      bottom: -1px; right: -1px;
+      border-bottom: 2px solid var(--ink);
+      border-right: 2px solid var(--ink);
+    }
+    .portrait-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 15%;
+      display: block;
+      border: 1px solid var(--hairline);
+    }
     .bio-lead {
-      font-family: var(--font-display); font-size: 1.25rem; font-weight: 500;
+      font-family: var(--font-display); font-size: 1.22rem; font-weight: 500;
       line-height: 1.42; letter-spacing: -0.015em; color: var(--ink);
-      max-width: 680px; margin-bottom: 24px;
+      max-width: 600px; margin-bottom: 0;
     }
     .bio-lead span { color: var(--crimson); }
 
@@ -469,7 +510,7 @@
       gap: 20px; padding: 20px 0 28px;
       border-top: 1px solid var(--hairline);
       border-bottom: 1px solid var(--hairline);
-      margin-bottom: 34px;
+      margin-bottom: 28px;
     }
     .cred-block strong {
       display: block; font-family: var(--font-mono); font-size: 0.69rem;
@@ -477,6 +518,40 @@
       margin-bottom: 5px;
     }
     .cred-block p { font-size: 0.84rem; line-height: 1.5; color: var(--ink); }
+
+    /* Academic Supervision Datasheet Block */
+    .supervision-box {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-left: 3px solid var(--crimson);
+      padding: 16px 18px;
+      margin-bottom: 34px;
+    }
+    .supervision-head {
+      display: flex; align-items: baseline; justify-content: space-between;
+      flex-wrap: wrap; gap: 8px;
+      padding-bottom: 10px; margin-bottom: 14px;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .supervision-head strong {
+      font-family: var(--font-mono); font-size: 0.7rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink);
+    }
+    .supervision-course {
+      font-family: var(--font-mono); font-size: 0.7rem; font-weight: 600;
+      color: var(--crimson); letter-spacing: 0.04em;
+    }
+    .supervision-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+    }
+    .sup-person strong {
+      display: block; font-family: var(--font-display); font-size: 0.94rem;
+      font-weight: 600; color: var(--ink); margin-bottom: 2px;
+    }
+    .sup-person span {
+      font-family: var(--font-mono); font-size: 0.68rem; color: var(--ink-muted);
+      text-transform: uppercase; letter-spacing: 0.05em;
+    }
 
     /* Quiet Numbered Selected Work Index */
     .index-label {
@@ -659,6 +734,7 @@
       .section { grid-template-columns: 1fr; gap: 24px; padding: 44px 0; }
       .sec-rail { position: static; }
       .cred-grid { grid-template-columns: 1fr; gap: 16px; }
+      .supervision-grid { grid-template-columns: 1fr; gap: 12px; }
       .work-row { grid-template-columns: 32px 1fr; gap: 6px 12px; }
       .work-summary { grid-column: 2; }
       .work-year { grid-column: 2; text-align: left; }
@@ -677,6 +753,8 @@
       .spec-item:nth-last-child(-n+2) { border-bottom: none; }
       .arch-grid { grid-template-columns: 1fr; gap: 22px; }
       .hero-actions .ui-btn { flex: 1 1 155px; }
+      .bio-header { flex-direction: column; align-items: flex-start; gap: 16px; }
+      .portrait-frame { width: 96px; height: 96px; }
     }
   </style>
 </head>
@@ -706,10 +784,10 @@
 
     <main id="top" class="container">
 
-      <!-- HERO: PROJECT (C) AR + VIDEO FRONT & CENTER -->
+      <!-- HERO: PROJECT (C) AR + 25s HOOK VIDEO FRONT & CENTER -->
       <section class="hero">
         <div>
-          <div class="kicker">PLC Project (C) · Interactive Digital Twin</div>
+          <div class="kicker">MEN404 Programmable Logic Control · Project (C)</div>
           <h1>Automated Rotary Pick-and-Place Cell</h1>
           <p class="hero-lead">
             An 11-rung <strong>OpenPLC v4</strong> control system synchronized live with a 3D <strong>Factory I/O</strong> plant over Modbus TCP/IP—deployed here as a zero-app <strong>Three.js PBR WebAR</strong> experience with HD video and photo documentation.
@@ -843,11 +921,11 @@
         </div>
 
         <div>
-          <!-- Swiss Click-to-Load Video Deck (Local MP4 + 2 Unlisted YouTube Streams) -->
+          <!-- Swiss Click-to-Load Video Deck (2 Unlisted YouTube Streams) -->
           <div class="media-block">
             <div class="media-subhead">
               <span>Simulation Videos</span>
-              <small id="video-count-label">3 RECORDINGS</small>
+              <small id="video-count-label">2 RECORDINGS</small>
             </div>
             <div class="video-deck">
               <div id="gallery-stage" class="video-stage"></div>
@@ -881,7 +959,7 @@
         </div>
       </section>
 
-      <!-- 03 / ENGINEER, CREDENTIALS & CONCISE WORK INDEX -->
+      <!-- 03 / ENGINEER, PORTRAIT, SUPERVISION & CONCISE WORK INDEX -->
       <section id="engineer" class="section">
         <div class="sec-rail">
           <div class="sec-num">03 / ENGINEER</div>
@@ -892,9 +970,14 @@
         </div>
 
         <div>
-          <p class="bio-lead">
-            Fourth-year <strong>Mechatronics Engineering</strong> student at <span>The Egyptian Russian University (ERU)</span>, combining industrial PLC control, custom PCB/ESP32 design, and mechanical CAD to ship working hardware.
-          </p>
+          <div class="bio-header">
+            <div class="portrait-frame">
+              <img src="./Profile%20Pic.jpeg" alt="Yousif Mohamed Elsayed — Mechatronics Engineering, ERU" loading="lazy" />
+            </div>
+            <p class="bio-lead">
+              Fourth-year <strong>Mechatronics Engineering</strong> student at <span>The Egyptian Russian University (ERU)</span>, combining industrial PLC control, custom PCB/ESP32 design, and mechanical CAD to ship working hardware.
+            </p>
+          </div>
 
           <div class="cred-grid">
             <div class="cred-block">
@@ -908,6 +991,27 @@
             <div class="cred-block">
               <strong>Leadership</strong>
               <p>Technical Team Lead &amp; Robotics Instructor, Huawei ICT Academy (ERU)</p>
+            </div>
+          </div>
+
+          <div class="supervision-box">
+            <div class="supervision-head">
+              <strong>Under Supervision Of</strong>
+              <span class="supervision-course">MEN404 · PROGRAMMABLE LOGIC CONTROL</span>
+            </div>
+            <div class="supervision-grid">
+              <div class="sup-person">
+                <strong>Dr. Mohamed Fawzy</strong>
+                <span>Course Instructor</span>
+              </div>
+              <div class="sup-person">
+                <strong>Eng. Roida</strong>
+                <span>Teaching Assistant</span>
+              </div>
+              <div class="sup-person">
+                <strong>Eng. Manar</strong>
+                <span>Teaching Assistant</span>
+              </div>
             </div>
           </div>
 
@@ -940,7 +1044,7 @@
     </main>
 
     <footer class="footer">
-      <span>© 2026 YOUSIF MOHAMED ELSAYED (3BAID) · ERU MECHATRONICS</span>
+      <span>© 2026 YOUSIF MOHAMED ELSAYED (3BAID) · ERU MECHATRONICS · MEN404</span>
       <span>OPENPLC v4 · FACTORY I/O · THREE.JS PBR</span>
     </footer>
   </div>
@@ -1036,9 +1140,9 @@
 
   <script>
     // =========================================================================
-    // PROJECT MEDIA CONFIG (3 Videos + 17 Exact Repo Captures)
+    // PROJECT MEDIA CONFIG (25s Hero Hook + 2 YouTube Streams + 17 Captures)
     // =========================================================================
-const HERO_HOOK_VIDEO = {
+    const HERO_HOOK_VIDEO = {
       type: "mp4",
       src: "./demo.mp4",
       poster: "./target.png",
@@ -1624,8 +1728,8 @@ const HERO_HOOK_VIDEO = {
     tabCore.addEventListener("click", () => setIoTab(false));
     tabFull.addEventListener("click", () => setIoTab(true));
 
-    // --- Theater Video Modal (Unlisted YouTube + Local MP4) ---
-    function openVideoModal(videoItem = PROJECT_VIDEOS[activeVideoIdx]) {
+    // --- Theater Video Modal (25s Hero Hook + Unlisted YouTube Streams) ---
+    function openVideoModal(videoItem = HERO_HOOK_VIDEO) {
       stopGalleryPlayback();
       modalStage.innerHTML = "";
       modalVideoTitle.textContent = videoItem.title;
@@ -1649,6 +1753,10 @@ const HERO_HOOK_VIDEO = {
     platePlay.addEventListener("click", () => openVideoModal(HERO_HOOK_VIDEO));
     platePlay.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openVideoModal(HERO_HOOK_VIDEO); }
+    });
+    document.getElementById("btn-close-fallback").addEventListener("click", closeVideoModal);
+    fallbackModal.addEventListener("click", (e) => {
+      if (e.target === fallbackModal) closeVideoModal();
     });
 
     document.addEventListener("keydown", (e) => {
