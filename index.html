@@ -1038,30 +1038,28 @@
     // =========================================================================
     // PROJECT MEDIA CONFIG (3 Videos + 17 Exact Repo Captures)
     // =========================================================================
+const HERO_HOOK_VIDEO = {
+      type: "mp4",
+      src: "./demo.mp4",
+      poster: "./target.png",
+      title: "Split-Screen Live Run — Factory I/O + OpenPLC v4"
+    };
+
     const PROJECT_VIDEOS = [
       {
-        type: "mp4",
-        src: "./demo.mp4",
-        poster: "./target.png",
-        tab: "01 · Split-Screen Demo",
-        badge: "LOCAL MP4 · FULL RUN",
-        title: "Split-Screen Live Run — Factory I/O + OpenPLC v4",
-        desc: "Real-time Modbus TCP/IP verification showing continuous multi-box transfer, PB2 Stop-to-Home return, and fail-safe E-Stop lockout."
-      },
-      {
         type: "youtube",
-        youtube: "https://youtu.be/dYeQIccTY1w",
+        youtube: "https://youtu.be/f2tGtGww-aY",
         poster: "./Factory%20IO%20PICs/Full%20Plant%20Working%20View.png",
-        tab: "02 · Factory I/O Plant",
+        tab: "01 · Factory I/O Plant",
         badge: "YOUTUBE HD · 3D PLANT",
         title: "Factory I/O 3D Workcell — Full Automated Cycle",
         desc: "Full-resolution capture of the 90° L-layout rotary pick-and-place plant running continuous Conveyor A-to-B transfers."
       },
       {
         type: "youtube",
-        youtube: "https://youtu.be/f2tGtGww-aY",
+        youtube: "https://youtu.be/dYeQIccTY1w",
         poster: "./Open%20PLC%20Editor%20PICs/Start%20(1).png",
-        tab: "03 · OpenPLC Ladder",
+        tab: "02 · OpenPLC Ladder",
         badge: "YOUTUBE HD · LIVE DEBUG",
         title: "OpenPLC Editor v4 — Live 11-Rung Ladder Execution",
         desc: "Real-time coil and contact monitoring across Homing priority, M0 master latch, mutual CW/CCW interlocks, and TON1–TON3 timers."
@@ -1644,17 +1642,13 @@
       fallbackModal.style.display = "none";
     }
 
-    document.getElementById("btn-fallback").addEventListener("click", () => openVideoModal(PROJECT_VIDEOS[0]));
-    document.getElementById("btn-start-fallback").addEventListener("click", () => openVideoModal(PROJECT_VIDEOS[0]));
+    document.getElementById("btn-fallback").addEventListener("click", () => openVideoModal(HERO_HOOK_VIDEO));
+    document.getElementById("btn-start-fallback").addEventListener("click", () => openVideoModal(HERO_HOOK_VIDEO));
     document.getElementById("btn-video-theater").addEventListener("click", () => openVideoModal(PROJECT_VIDEOS[activeVideoIdx]));
     const platePlay = document.getElementById("btn-plate-play");
-    platePlay.addEventListener("click", () => openVideoModal(PROJECT_VIDEOS[0]));
+    platePlay.addEventListener("click", () => openVideoModal(HERO_HOOK_VIDEO));
     platePlay.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openVideoModal(PROJECT_VIDEOS[0]); }
-    });
-    document.getElementById("btn-close-fallback").addEventListener("click", closeVideoModal);
-    fallbackModal.addEventListener("click", (e) => {
-      if (e.target === fallbackModal) closeVideoModal();
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openVideoModal(HERO_HOOK_VIDEO); }
     });
 
     document.addEventListener("keydown", (e) => {
