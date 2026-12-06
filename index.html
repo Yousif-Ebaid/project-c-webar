@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>Project (C) — Rotary Pick-and-Place 3D WebAR | Yousif Mohamed Elsayed</title>
-  <meta name="description" content="Interactive 3D PBR WebAR Digital Twin and Modbus TCP/IP simulation for PLC Project (C): Automated Rotary Pick-and-Place Robot. Engineered by Yousif Mohamed Elsayed, ERU Mechatronics." />
+  <meta name="description" content="Interactive 3D PBR WebAR Digital Twin, video documentation, and Modbus TCP/IP simulation for PLC Project (C): Automated Rotary Pick-and-Place Robot. Engineered by Yousif Mohamed Elsayed, ERU Mechatronics." />
 
-  <!-- Deliberate Swiss Typography: Space Grotesk + Inter + IBM Plex Mono -->
+  <!-- Swiss Typography: Space Grotesk + Inter + IBM Plex Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -80,7 +81,7 @@
     }
 
     .nav-group { display: flex; align-items: center; gap: 24px; }
-    .nav-links { display: flex; align-items: center; gap: 22px; }
+    .nav-links { display: flex; align-items: center; gap: 20px; }
     .nav-links a {
       text-decoration: none; font-size: 0.82rem; font-weight: 500;
       color: var(--ink-sub); transition: color 0.14s ease;
@@ -161,7 +162,7 @@
       line-height: 1.5;
     }
 
-    /* Crisp White Hardware Media Plate (shows actual Factory I/O plant + 1-tap video) */
+    /* Crisp White Hardware Media Plate */
     .media-plate {
       background: var(--surface);
       border: 1px solid var(--hairline);
@@ -186,7 +187,7 @@
       font-family: var(--font-mono); font-size: 0.72rem; font-weight: 500;
       letter-spacing: 0.04em; text-transform: uppercase;
       display: inline-flex; align-items: center; gap: 8px;
-      cursor: pointer; transition: background-color 0.15s ease;
+      cursor: pointer; transition: background-color 0.15s ease, border-color 0.15s ease;
     }
     .plate-frame:hover .plate-play { background: var(--crimson); border-color: var(--crimson); }
     .play-tri {
@@ -265,7 +266,7 @@
       background: #ECECE7; padding: 1px 4px; border-radius: 2px;
     }
 
-    /* Hardware Datasheet I/O Table with Core / Full Toggle */
+    /* Hardware Datasheet I/O Table & Segmented Filter Tabs */
     .datasheet-head {
       display: flex; align-items: center; justify-content: space-between;
       flex-wrap: wrap; gap: 12px;
@@ -276,14 +277,15 @@
       text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink);
     }
     .seg-tabs {
-      display: inline-flex; border: 1px solid var(--hairline-strong);
+      display: inline-flex; flex-wrap: wrap; border: 1px solid var(--hairline-strong);
       background: var(--surface); border-radius: 2px; overflow: hidden;
     }
     .seg-btn {
       border: none; background: transparent; cursor: pointer;
-      padding: 6px 12px; font-family: var(--font-mono); font-size: 0.71rem; font-weight: 500;
+      padding: 6px 11px; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 500;
       color: var(--ink-sub); transition: background-color 0.14s ease, color 0.14s ease;
     }
+    .seg-btn:hover { color: var(--ink); }
     .seg-btn.active { background: var(--ink); color: #FFFFFF; }
 
     .tbl-wrap { overflow-x: auto; }
@@ -307,15 +309,154 @@
     table.io-sheet td.mono { font-family: var(--font-mono); font-size: 0.78rem; color: var(--ink); }
     table.io-sheet td.sym { font-family: var(--font-mono); font-size: 0.79rem; font-weight: 600; color: var(--ink); }
     table.io-sheet tr.ext-row.hidden-row { display: none; }
-    .badge-core {
-      font-family: var(--font-mono); font-size: 0.68rem; color: var(--ink);
-      font-weight: 600;
+    .badge-core { font-family: var(--font-mono); font-size: 0.68rem; color: var(--ink); font-weight: 600; }
+    .badge-ext { font-family: var(--font-mono); font-size: 0.68rem; color: var(--ink-muted); }
+
+    /* ----- 02 / MEDIA & SWISS CLICK-TO-LOAD VIDEO DECK ----- */
+    .media-block { margin-bottom: 40px; }
+    .media-block:last-child { margin-bottom: 0; }
+    .media-subhead {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px;
+      padding-bottom: 10px; margin-bottom: 16px;
+      border-bottom: 1px solid var(--hairline-strong);
     }
-    .badge-ext {
-      font-family: var(--font-mono); font-size: 0.68rem; color: var(--ink-muted);
+    .media-subhead span {
+      font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink);
+    }
+    .media-subhead small {
+      font-family: var(--font-mono); font-size: 0.69rem; color: var(--ink-muted);
     }
 
-    /* ----- 02 / ENGINEER, CREDENTIALS & QUIET WORK INDEX ----- */
+    /* Precision Video Deck + Facade */
+    .video-deck {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      padding: 10px;
+    }
+    .video-stage {
+      position: relative; width: 100%; aspect-ratio: 16 / 9;
+      background: #0E0E0D; overflow: hidden;
+    }
+    .video-stage iframe,
+    .video-stage video {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      border: 0; display: block; background: #000000;
+    }
+    .yt-facade {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      border: 0; padding: 0; background: #141413; cursor: pointer;
+      display: block; text-align: left; overflow: hidden;
+    }
+    .yt-facade img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      transition: transform 0.35s ease, opacity 0.25s ease;
+    }
+    .yt-facade::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(17,17,17,0.12) 0%, rgba(17,17,17,0.05) 55%, rgba(17,17,17,0.68) 100%);
+      pointer-events: none;
+    }
+    .yt-facade:hover img { transform: scale(1.015); opacity: 0.92; }
+
+    .facade-badge {
+      position: absolute; top: 12px; left: 12px; z-index: 2;
+      background: rgba(17, 17, 17, 0.84); color: #F7F7F5;
+      border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 2px;
+      padding: 4px 8px; font-family: var(--font-mono); font-size: 0.65rem;
+      letter-spacing: 0.06em; text-transform: uppercase;
+    }
+    .facade-trigger {
+      position: absolute; left: 14px; bottom: 14px; z-index: 2;
+      background: rgba(17, 17, 17, 0.9); color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.24); border-radius: 2px;
+      padding: 9px 15px; font-family: var(--font-mono); font-size: 0.72rem; font-weight: 500;
+      letter-spacing: 0.05em; text-transform: uppercase;
+      display: inline-flex; align-items: center; gap: 9px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .yt-facade:hover .facade-trigger { background: var(--crimson); border-color: var(--crimson); }
+
+    .video-meta {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px;
+      padding: 13px 4px 4px;
+    }
+    .video-meta-copy { max-width: 560px; }
+    .video-meta-title {
+      font-family: var(--font-display); font-size: 0.98rem; font-weight: 600; color: var(--ink);
+    }
+    .video-meta-desc {
+      font-size: 0.82rem; color: var(--ink-sub); margin-top: 3px; line-height: 1.5;
+    }
+    .video-meta-actions {
+      display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    }
+
+    /* Swiss Horizontal Clip Switcher */
+    .video-switcher {
+      display: none; flex-wrap: wrap; gap: 6px;
+      margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--hairline);
+    }
+    .video-switcher.multi { display: flex; }
+    .clip-btn {
+      border: 1px solid var(--hairline-strong); background: var(--canvas); color: var(--ink-sub);
+      border-radius: 2px; padding: 7px 12px; cursor: pointer;
+      font-family: var(--font-mono); font-size: 0.71rem; font-weight: 500;
+      transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+    .clip-btn:hover { border-color: var(--ink); color: var(--ink); }
+    .clip-btn.active { background: var(--ink); border-color: var(--ink); color: #FFFFFF; }
+
+    /* Photo Gallery Grid */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+      gap: 14px;
+    }
+    .photo-card {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      padding: 9px;
+      cursor: pointer;
+      transition: border-color 0.16s ease, transform 0.16s ease;
+    }
+    .photo-card:hover { border-color: var(--ink); transform: translateY(-1px); }
+    .photo-thumb {
+      position: relative; overflow: hidden;
+      background: #141413; aspect-ratio: 16 / 10;
+    }
+    .photo-thumb img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      transition: transform 0.3s ease;
+    }
+    .photo-card:hover .photo-thumb img { transform: scale(1.02); }
+    .photo-zoom-tag {
+      position: absolute; right: 8px; bottom: 8px;
+      background: rgba(17, 17, 17, 0.82); color: #FFFFFF;
+      font-family: var(--font-mono); font-size: 0.63rem; letter-spacing: 0.05em;
+      text-transform: uppercase; padding: 3px 7px; border-radius: 2px;
+    }
+    .photo-info { padding: 10px 2px 2px; }
+    .photo-top {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+      margin-bottom: 3px;
+    }
+    .photo-code {
+      font-family: var(--font-mono); font-size: 0.66rem; font-weight: 600;
+      color: var(--crimson); letter-spacing: 0.05em; text-transform: uppercase;
+    }
+    .photo-tag {
+      font-family: var(--font-mono); font-size: 0.64rem; color: var(--ink-muted);
+    }
+    .photo-title {
+      font-family: var(--font-display); font-size: 0.9rem; font-weight: 600; color: var(--ink);
+      margin-bottom: 3px;
+    }
+    .photo-cap { font-size: 0.78rem; color: var(--ink-sub); line-height: 1.45; }
+
+    /* ----- 03 / ENGINEER, CREDENTIALS & QUIET WORK INDEX ----- */
     .bio-lead {
       font-family: var(--font-display); font-size: 1.25rem; font-weight: 500;
       line-height: 1.42; letter-spacing: -0.015em; color: var(--ink);
@@ -337,7 +478,7 @@
     }
     .cred-block p { font-size: 0.84rem; line-height: 1.5; color: var(--ink); }
 
-    /* Quiet Numbered Selected Work Index (Restrained so Project C stays #1) */
+    /* Quiet Numbered Selected Work Index */
     .index-label {
       font-family: var(--font-mono); font-size: 0.7rem; font-weight: 600;
       text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-muted);
@@ -421,7 +562,6 @@
       display: flex; justify-content: center; gap: 4px; flex-wrap: wrap;
       margin-top: 6px; font-family: var(--font-mono); font-size: 0.64rem;
     }
-    /* Preserves twin.js className hooks: "tag", "tag on", "tag err" */
     .tag {
       padding: 2px 6px; border-radius: 2px;
       background: #ECECE7; color: var(--ink-muted);
@@ -464,9 +604,9 @@
     #btn-fallback { background: #262624; border-color: #52524E; color: #E5E5E0; }
 
     /* =========================================================================
-       3. CLEAN THEATER VIDEO MODAL (Lazy-Loaded demo.mp4)
+       3. MODALS: THEATER VIDEO + FULLSCREEN IMAGE LIGHTBOX
        ========================================================================= */
-    #fallback-modal {
+    #fallback-modal, #lightbox-modal {
       position: fixed; inset: 0; z-index: 40;
       background: rgba(17, 17, 17, 0.94);
       backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
@@ -474,27 +614,37 @@
       padding: 20px;
     }
     .modal-inner {
-      width: 100%; max-width: 880px;
+      width: 100%; max-width: 920px;
       background: #141413; border: 1px solid #2E2E2B; border-radius: 3px;
       padding: 14px;
     }
     .modal-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      margin-bottom: 12px;
+      margin-bottom: 12px; flex-wrap: wrap;
     }
     .modal-bar strong {
       font-family: var(--font-mono); font-size: 0.76rem; color: #F7F7F5;
       letter-spacing: 0.04em; text-transform: uppercase;
     }
-    #btn-close-fallback {
+    .modal-ctrl { display: inline-flex; gap: 6px; }
+    .modal-btn {
       background: transparent; color: #D4D4CE; border: 1px solid #40403C;
       border-radius: 2px; padding: 5px 11px;
       font-family: var(--font-mono); font-size: 0.72rem; cursor: pointer;
     }
-    #btn-close-fallback:hover { border-color: #FFFFFF; color: #FFFFFF; }
-    #fallback-modal video {
-      width: 100%; display: block; background: #000000;
-      border: 1px solid #262624; max-height: 74vh;
+    .modal-btn:hover { border-color: #FFFFFF; color: #FFFFFF; }
+
+    #modal-stage {
+      position: relative; width: 100%; aspect-ratio: 16 / 9;
+      background: #000000; border: 1px solid #262624; overflow: hidden;
+    }
+    #modal-stage iframe,
+    #modal-stage video {
+      position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block;
+    }
+    #lightbox-img {
+      width: 100%; max-height: 74vh; object-fit: contain; display: block;
+      background: #0B0B0A; border: 1px solid #262624;
     }
     .modal-foot {
       margin-top: 10px; font-family: var(--font-mono); font-size: 0.7rem;
@@ -546,6 +696,7 @@
           <nav class="nav-links" aria-label="Primary">
             <a href="#system">Architecture</a>
             <a href="#io-map">I/O Map</a>
+            <a href="#media">Media</a>
             <a href="#engineer">Engineer</a>
           </nav>
           <button id="nav-ar-btn" class="ui-btn btn-dark btn-nav">Launch 3D AR</button>
@@ -561,7 +712,7 @@
           <div class="kicker">PLC Project (C) · Interactive Digital Twin</div>
           <h1>Automated Rotary Pick-and-Place Cell</h1>
           <p class="hero-lead">
-            An 11-rung <strong>OpenPLC v4</strong> control system synchronized live with a 3D <strong>Factory I/O</strong> plant over Modbus TCP/IP—deployed here as a zero-app <strong>Three.js PBR WebAR</strong> experience with real-time HMI controls.
+            An 11-rung <strong>OpenPLC v4</strong> control system synchronized live with a 3D <strong>Factory I/O</strong> plant over Modbus TCP/IP—deployed here as a zero-app <strong>Three.js PBR WebAR</strong> experience with HD video and photo documentation.
           </p>
           <div class="hero-actions">
             <button id="btn-start" class="ui-btn btn-dark">Launch 3D AR Camera</button>
@@ -569,7 +720,7 @@
           </div>
           <p class="hero-hint">
             Mobile: tap Launch 3D AR and point at the printed Figure 1 target.<br />
-            Desktop: click the plant frame or Watch Live Simulation to view the Modbus run.
+            No laptop required: scroll to <a href="#media" style="color:var(--ink);text-decoration:underline;">02 / Media</a> for full HD recordings and 17 captures.
           </p>
         </div>
 
@@ -681,10 +832,59 @@
         </div>
       </section>
 
-      <!-- 02 / ENGINEER, CREDENTIALS & CONCISE WORK INDEX -->
+      <!-- 02 / PROJECT VIDEOS & VISUAL DOCUMENTATION GALLERY -->
+      <section id="media" class="section">
+        <div class="sec-rail">
+          <div class="sec-num">02 / MEDIA</div>
+          <h2 class="sec-title">Project Gallery</h2>
+          <p class="sec-desc">
+            HD simulation recordings, Factory I/O plant views, switchboard states, and live OpenPLC ladder states—viewable standalone from any phone.
+          </p>
+        </div>
+
+        <div>
+          <!-- Swiss Click-to-Load Video Deck (Local MP4 + 2 Unlisted YouTube Streams) -->
+          <div class="media-block">
+            <div class="media-subhead">
+              <span>Simulation Videos</span>
+              <small id="video-count-label">3 RECORDINGS</small>
+            </div>
+            <div class="video-deck">
+              <div id="gallery-stage" class="video-stage"></div>
+              <div class="video-meta">
+                <div class="video-meta-copy">
+                  <div id="gallery-video-title" class="video-meta-title"></div>
+                  <p id="gallery-video-desc" class="video-meta-desc"></p>
+                </div>
+                <div class="video-meta-actions">
+                  <a id="btn-yt-external" class="ui-btn btn-outline btn-nav" href="#" target="_blank" rel="noopener" style="display:none;">YouTube ↗</a>
+                  <button id="btn-video-theater" class="ui-btn btn-outline btn-nav" type="button">Theater View</button>
+                </div>
+              </div>
+              <div id="video-switcher" class="video-switcher" role="tablist" aria-label="Select project video"></div>
+            </div>
+          </div>
+
+          <!-- High-Resolution Photo & Ladder Captures with Category Filter -->
+          <div class="media-block">
+            <div class="media-subhead">
+              <span>Project Captures &amp; Ladder States</span>
+              <div id="photo-filter-tabs" class="seg-tabs" role="tablist" aria-label="Filter project photos">
+                <button class="seg-btn active" type="button" role="tab" data-filter="all" aria-selected="true">All (17)</button>
+                <button class="seg-btn" type="button" role="tab" data-filter="workcell" aria-selected="false">Workcell (5)</button>
+                <button class="seg-btn" type="button" role="tab" data-filter="hmi" aria-selected="false">HMI Panel (3)</button>
+                <button class="seg-btn" type="button" role="tab" data-filter="openplc" aria-selected="false">OpenPLC (9)</button>
+              </div>
+            </div>
+            <div id="photo-grid" class="photo-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03 / ENGINEER, CREDENTIALS & CONCISE WORK INDEX -->
       <section id="engineer" class="section">
         <div class="sec-rail">
-          <div class="sec-num">02 / ENGINEER</div>
+          <div class="sec-num">03 / ENGINEER</div>
           <h2 class="sec-title">Yousif Mohamed Elsayed</h2>
           <p class="sec-desc">
             Mechatronics Engineering undergraduate focused on PLC automation, embedded hardware, and CAD prototyping.
@@ -699,7 +899,7 @@
           <div class="cred-grid">
             <div class="cred-block">
               <strong>Education</strong>
-              <p>B.Sc. Mechatronics Engineering, ERU (ID: 2311411)</p>
+              <p>B.Sc. Mechatronics Engineering, ERU (ID: 231141)</p>
             </div>
             <div class="cred-block">
               <strong>Automation Diploma</strong>
@@ -715,18 +915,12 @@
           <div class="work-index">
             <div class="work-row">
               <span class="work-idx">01</span>
-              <span class="work-name">2-Axis Pan-Tilt Camera Gimbal</span>
-              <span class="work-summary">Fusion 360 static-stress simulated &amp; PETG-printed gimbal with NEMA 17 steppers, 6:1 / 4:1 spur gears, and AS5600 encoders.</span>
-              <span class="work-year">2026</span>
-            </div>
-            <div class="work-row">
-              <span class="work-idx">02</span>
               <span class="work-name">ERU Public Weather Station</span>
               <span class="work-summary">Led a 12-member team (supervised by Dr. Omar Fathi) building custom PCBs, 100 m ESP-NOW telemetry, web dashboard, and indoor display.</span>
               <span class="work-year">2026</span>
             </div>
             <div class="work-row">
-              <span class="work-idx">03</span>
+              <span class="work-idx">02</span>
               <span class="work-name">4WD Sumo Robot &amp; IoT Greenhouse</span>
               <span class="work-summary">3S2P BMS-powered wedge sumo robot and ESP32 relay-controlled greenhouse with dual AM2320 &amp; capacitive moisture sensors.</span>
               <span class="work-year">2025–26</span>
@@ -783,18 +977,39 @@
   </div>
 
   <!-- =========================================================================
-       THEATER VIDEO MODAL (LAZY-LOADED demo.mp4)
+       THEATER VIDEO MODAL (Supports Unlisted YouTube + Local MP4)
        ========================================================================= -->
   <div id="fallback-modal" role="dialog" aria-modal="true" aria-label="Live simulation video">
     <div class="modal-inner">
       <div class="modal-bar">
-        <strong>Project (C) · Factory I/O + OpenPLC v4 Live Run</strong>
-        <button id="btn-close-fallback" type="button">Close [ESC]</button>
+        <strong id="modal-video-title">Project (C) · Factory I/O + OpenPLC v4 Live Run</strong>
+        <button id="btn-close-fallback" class="modal-btn" type="button">Close [ESC]</button>
       </div>
-      <video id="fallbackVideo" data-src="./demo.mp4" controls playsinline webkit-playsinline preload="none"></video>
+      <div id="modal-stage"></div>
       <div class="modal-foot">
         <span>MODBUS TCP/IP · PORT 502 · 11-RUNG LADDER DEBUGGER</span>
         <span>ENGINEERED BY YOUSIF MOHAMED ELSAYED</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       FULLSCREEN PHOTO LIGHTBOX MODAL
+       ========================================================================= -->
+  <div id="lightbox-modal" role="dialog" aria-modal="true" aria-label="Expanded project image">
+    <div class="modal-inner">
+      <div class="modal-bar">
+        <strong id="lightbox-title">IMG 01</strong>
+        <div class="modal-ctrl">
+          <button id="btn-lb-prev" class="modal-btn" type="button">← Prev</button>
+          <button id="btn-lb-next" class="modal-btn" type="button">Next →</button>
+          <button id="btn-lb-close" class="modal-btn" type="button">Close [ESC]</button>
+        </div>
+      </div>
+      <img id="lightbox-img" src="" alt="" />
+      <div class="modal-foot">
+        <span id="lightbox-caption"></span>
+        <span id="lightbox-counter"></span>
       </div>
     </div>
   </div>
@@ -820,13 +1035,480 @@
   </a-scene>
 
   <script>
+    // =========================================================================
+    // PROJECT MEDIA CONFIG (3 Videos + 17 Exact Repo Captures)
+    // =========================================================================
+    const PROJECT_VIDEOS = [
+      {
+        type: "mp4",
+        src: "./demo.mp4",
+        poster: "./target.png",
+        tab: "01 · Split-Screen Demo",
+        badge: "LOCAL MP4 · FULL RUN",
+        title: "Split-Screen Live Run — Factory I/O + OpenPLC v4",
+        desc: "Real-time Modbus TCP/IP verification showing continuous multi-box transfer, PB2 Stop-to-Home return, and fail-safe E-Stop lockout."
+      },
+      {
+        type: "youtube",
+        youtube: "https://youtu.be/dYeQIccTY1w",
+        poster: "./Factory%20IO%20PICs/Full%20Plant%20Working%20View.png",
+        tab: "02 · Factory I/O Plant",
+        badge: "YOUTUBE HD · 3D PLANT",
+        title: "Factory I/O 3D Workcell — Full Automated Cycle",
+        desc: "Full-resolution capture of the 90° L-layout rotary pick-and-place plant running continuous Conveyor A-to-B transfers."
+      },
+      {
+        type: "youtube",
+        youtube: "https://youtu.be/f2tGtGww-aY",
+        poster: "./Open%20PLC%20Editor%20PICs/Start%20(1).png",
+        tab: "03 · OpenPLC Ladder",
+        badge: "YOUTUBE HD · LIVE DEBUG",
+        title: "OpenPLC Editor v4 — Live 11-Rung Ladder Execution",
+        desc: "Real-time coil and contact monitoring across Homing priority, M0 master latch, mutual CW/CCW interlocks, and TON1–TON3 timers."
+      }
+    ];
+
+    const PROJECT_PHOTOS = [
+      // --- Factory I/O Workcell Views (5) ---
+      {
+        src: "./Factory%20IO%20PICs/Full%20Plant%20Working%20View.png",
+        category: "workcell",
+        code: "IMG 01",
+        tag: "FACTORY I/O",
+        title: "Full Plant — Active Working Cycle",
+        caption: "Live 90° L-layout rotary pick-and-place cell transferring cartons from Feed Conveyor A to Discharge Conveyor B."
+      },
+      {
+        src: "./Factory%20IO%20PICs/Top%20Left%20View.png",
+        category: "workcell",
+        code: "IMG 02",
+        tag: "FACTORY I/O",
+        title: "Top-Left Isometric View",
+        caption: "Feed Conveyor A entry perspective showing the PH1 photoelectric sensor post, LS1 position limit, and robot rotary mast."
+      },
+      {
+        src: "./Factory%20IO%20PICs/Top%20Right%20View.png",
+        category: "workcell",
+        code: "IMG 03",
+        tag: "FACTORY I/O",
+        title: "Top-Right Isometric View",
+        caption: "Discharge Conveyor B perspective showing the LS2 home limit switch and outgoing carton transfer path."
+      },
+      {
+        src: "./Factory%20IO%20PICs/Center%20Top%20Back%20View.png",
+        category: "workcell",
+        code: "IMG 04",
+        tag: "FACTORY I/O",
+        title: "Center Top-Back Overhead View",
+        caption: "Overhead alignment check verifying perpendicular 90° conveyor geometry and robot X/Z reach clearances."
+      },
+      {
+        src: "./Factory%20IO%20PICs/Back%20Right%20full%20Plant%20View.png",
+        category: "workcell",
+        code: "IMG 05",
+        tag: "FACTORY I/O",
+        title: "Back-Right Full Plant View",
+        caption: "Rear workcell elevation showing full conveyor frames, emitter/remover zones, and switchboard placement."
+      },
+
+      // --- Industrial Control Switchboard States (3) ---
+      {
+        src: "./Factory%20IO%20PICs/Start.png",
+        category: "hmi",
+        code: "IMG 06",
+        tag: "HMI PANEL",
+        title: "Switchboard — Running State (PB1 Active)",
+        caption: "Green Start_Light (%QX0.5) energized while Master Run (M0) drives continuous pick-and-place cycling."
+      },
+      {
+        src: "./Factory%20IO%20PICs/Stop.png",
+        category: "hmi",
+        code: "IMG 07",
+        tag: "HMI PANEL",
+        title: "Switchboard — Stopped State (PB2 Home)",
+        caption: "Red Stop_Light (%QX0.6) illuminated after PB2 Stop-to-Home returns the arm cleanly to Conveyor B (LS2)."
+      },
+      {
+        src: "./Factory%20IO%20PICs/E%20Stop.png",
+        category: "hmi",
+        code: "IMG 08",
+        tag: "HMI PANEL",
+        title: "Switchboard — Emergency Stop Latched",
+        caption: "Hardware NC E_Stop (%IX0.6) pressed: all actuators halt immediately, E_light (%QX1.1) turns on, and PB1 is locked out."
+      },
+
+      // --- OpenPLC Editor v4 Live Ladder: Running State (3) ---
+      {
+        src: "./Open%20PLC%20Editor%20PICs/Start%20(1).png",
+        category: "openplc",
+        code: "IMG 09",
+        tag: "OPENPLC · RUN",
+        title: "OpenPLC Ladder — Run State (Part 1)",
+        caption: "Live debugger view during Start showing E_Stop safe, Homing idle, and M0 Master Run coil sealed."
+      },
+      {
+        src: "./Open%20PLC%20Editor%20PICs/Start%20(2).png",
+        category: "openplc",
+        code: "IMG 10",
+        tag: "OPENPLC · RUN",
+        title: "OpenPLC Ladder — Run State (Part 2)",
+        caption: "Active conveyor motor outputs (Conv_A, Conv_B), panel Start_Light, and X_Long horizontal centering rung."
+      },
+      {
+        src: "./Open%20PLC%20Editor%20PICs/Start%20(3).png",
+        category: "openplc",
+        code: "IMG 11",
+        tag: "OPENPLC · RUN",
+        title: "OpenPLC Ladder — Run State (Part 3)",
+        caption: "Live actuator interlocks (SOL1/SOL2), Z_Pick downward extension, sealed SOL3 vacuum grip, and TON1–TON3 timers."
+      },
+
+      // --- OpenPLC Editor v4 Live Ladder: Stop State (3) ---
+      {
+        src: "./Open%20PLC%20Editor%20PICs/Stop%20(1).png",
+        category: "openplc",
+        code: "IMG 12",
+        tag: "OPENPLC · STOP",
+        title: "OpenPLC Ladder — Stop State (Part 1)",
+        caption: "Live debugger view after PB2 Stop showing M0 unlatched and Homing sequence completed at LS2."
+      },
+      {
+        src: "./Open%20PLC%20Editor%20PICs/Stop%20(2).png",
+        category: "openplc",
+        code: "IMG 13",
+        tag: "OPENPLC · STOP",
+        title: "OpenPLC Ladder — Stop State (Part 2)",
+        caption: "Conveyor belts de-energized with Stop_Light (%QX0.6) active and X_Long retracted to idle."
+      },
+      {
+        src: "./Open%20PLC%20Editor%20PICs/Stop%20(3).png",
+        category: "openplc",
+        code: "IMG 14",
+        tag: "OPENPLC · STOP",
+        title: "OpenPLC Ladder — Stop State (Part 3)",
+        caption: "All rotation solenoids (SOL1, SOL2), Z_Pick, and SOL3 vacuum coil de-energized in safe home state."
+      },
+
+      // --- OpenPLC Editor v4 Live Ladder: Emergency Stop State (3) ---
+      {
+        src: "./Open%20PLC%20Editor%20PICs/E%20Stop%20(1).png",
+        category: "openplc",
+        code: "IMG 15",
+        tag: "OPENPLC · E-STOP",
+        title: "OpenPLC Ladder — E-Stop State (Part 1)",
+        caption: "Fail-safe NO contact on NC E_Stop (%IX0.6) opened, breaking power to both Homing and M0 Master Run."
+      },
+      {
+        src: "./Open%20PLC%20Editor%20PICs/E%20Stop%20(2).png",
+        category: "openplc",
+        code: "IMG 16",
+        tag: "OPENPLC · E-STOP",
+        title: "OpenPLC Ladder — E-Stop State (Part 2)",
+        caption: "Emergency indicator lamp E_light (%QX1.1) energized while conveyors and X_Long drop out immediately."
+      },
+      {
+        src: "./Open%20PLC%20Editor%20PICs/E%20Stop%20(3).png",
+        category: "openplc",
+        code: "IMG 17",
+        tag: "OPENPLC · E-STOP",
+        title: "OpenPLC Ladder — E-Stop State (Part 3)",
+        caption: "Complete actuator cutoff across SOL1, SOL2, SOL3, Z_Pick, and timers until physical E-Stop is released."
+      }
+    ];
+
+    // =========================================================================
+    // YOUTUBE URL PARSER & PRECONNECT WARMER (Zero-Bloat Facade Architecture)
+    // =========================================================================
+    let ytPreconnected = false;
+    function warmYouTubeOrigin() {
+      if (ytPreconnected) return;
+      ytPreconnected = true;
+      ["https://www.youtube-nocookie.com", "https://i.ytimg.com"].forEach((href) => {
+        const link = document.createElement("link");
+        link.rel = "preconnect";
+        link.href = href;
+        document.head.appendChild(link);
+      });
+    }
+
+    function extractYouTubeId(input) {
+      if (!input) return "";
+      const clean = input.trim();
+      if (/^[a-zA-Z0-9_-]{11}$/.test(clean)) return clean;
+      const m = clean.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:embed\/|shorts\/|watch\?.*v=))([a-zA-Z0-9_-]{11})/);
+      return m ? m[1] : "";
+    }
+
+    function buildYouTubeEmbedUrl(ytId) {
+      const params = new URLSearchParams({
+        autoplay: "1",
+        rel: "0",
+        playsinline: "1",
+        color: "white"
+      });
+      return `https://www.youtube-nocookie.com/embed/${ytId}?${params.toString()}`;
+    }
+
+    function createYouTubeIframe(ytId, title) {
+      const iframe = document.createElement("iframe");
+      iframe.src = buildYouTubeEmbedUrl(ytId);
+      iframe.title = title;
+      iframe.referrerPolicy = "strict-origin-when-cross-origin";
+      iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+      iframe.allowFullscreen = true;
+      return iframe;
+    }
+
+    function createLocalVideo(src, poster, autoplay) {
+      const video = document.createElement("video");
+      video.src = src;
+      if (poster) video.poster = poster;
+      video.controls = true;
+      video.playsInline = true;
+      video.setAttribute("webkit-playsinline", "");
+      video.preload = autoplay ? "auto" : "metadata";
+      if (autoplay) {
+        video.autoplay = true;
+        video.play().catch(() => {});
+      }
+      return video;
+    }
+
+    // =========================================================================
+    // GALLERY, FILTER & LIGHTBOX ENGINE
+    // =========================================================================
+    const galleryStage = document.getElementById("gallery-stage");
+    const galleryVideoTitle = document.getElementById("gallery-video-title");
+    const galleryVideoDesc = document.getElementById("gallery-video-desc");
+    const btnYtExternal = document.getElementById("btn-yt-external");
+    const videoSwitcher = document.getElementById("video-switcher");
+    const videoCountLabel = document.getElementById("video-count-label");
+    const photoGrid = document.getElementById("photo-grid");
+    const photoFilterButtons = document.querySelectorAll("#photo-filter-tabs .seg-btn");
+
+    const lightboxModal = document.getElementById("lightbox-modal");
+    const lightboxImg = document.getElementById("lightbox-img");
+    const lightboxTitle = document.getElementById("lightbox-title");
+    const lightboxCaption = document.getElementById("lightbox-caption");
+    const lightboxCounter = document.getElementById("lightbox-counter");
+    const btnLbPrev = document.getElementById("btn-lb-prev");
+    const btnLbNext = document.getElementById("btn-lb-next");
+
+    let activeVideoIdx = 0;
+    let visiblePhotos = PROJECT_PHOTOS;
+    let activePhotoIdx = 0;
+
+    function buildFacade(item, onPlay) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "yt-facade";
+      btn.setAttribute("aria-label", `Play ${item.title}`);
+
+      const img = document.createElement("img");
+      img.alt = item.title;
+      img.loading = "lazy";
+
+      const ytId = item.type === "youtube" ? extractYouTubeId(item.youtube) : "";
+      if (item.poster) {
+        img.src = item.poster;
+        img.addEventListener("error", () => {
+          if (ytId && !img.dataset.ytFallback) {
+            img.dataset.ytFallback = "1";
+            img.src = `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`;
+          } else {
+            img.src = "./target.png";
+          }
+        });
+      } else if (ytId) {
+        img.src = `https://i.ytimg.com/vi/${ytId}/maxresdefault.jpg`;
+        img.addEventListener("load", () => {
+          if (img.naturalWidth <= 120 && !img.dataset.fallback) {
+            img.dataset.fallback = "1";
+            img.src = `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`;
+          }
+        });
+        img.addEventListener("error", () => { img.src = "./target.png"; });
+      } else {
+        img.src = "./target.png";
+      }
+
+      const badge = document.createElement("span");
+      badge.className = "facade-badge";
+      badge.textContent = item.badge || (ytId ? "YOUTUBE HD" : "LOCAL MP4");
+
+      const trigger = document.createElement("span");
+      trigger.className = "facade-trigger";
+      trigger.innerHTML = `<span class="play-tri"></span> Play Video`;
+
+      btn.append(img, badge, trigger);
+      btn.addEventListener("pointerenter", warmYouTubeOrigin, { once: true });
+      btn.addEventListener("click", onPlay);
+      return btn;
+    }
+
+    function mountGalleryPlayer(item) {
+      galleryStage.innerHTML = "";
+      if (item.type === "youtube") {
+        const ytId = extractYouTubeId(item.youtube);
+        if (!ytId) return;
+        galleryStage.appendChild(createYouTubeIframe(ytId, item.title));
+      } else {
+        galleryStage.appendChild(createLocalVideo(item.src, item.poster, true));
+      }
+    }
+
+    function loadGalleryVideo(idx, autoplay = false) {
+      activeVideoIdx = idx;
+      const item = PROJECT_VIDEOS[idx];
+      galleryVideoTitle.textContent = item.title;
+      galleryVideoDesc.textContent = item.desc;
+
+      const ytId = item.type === "youtube" ? extractYouTubeId(item.youtube) : "";
+      if (ytId) {
+        btnYtExternal.href = `https://youtu.be/${ytId}`;
+        btnYtExternal.style.display = "inline-flex";
+      } else {
+        btnYtExternal.style.display = "none";
+      }
+
+      document.querySelectorAll(".clip-btn").forEach((b, i) => {
+        b.classList.toggle("active", i === idx);
+        b.setAttribute("aria-selected", String(i === idx));
+      });
+
+      if (autoplay) {
+        mountGalleryPlayer(item);
+      } else {
+        galleryStage.innerHTML = "";
+        galleryStage.appendChild(buildFacade(item, () => mountGalleryPlayer(item)));
+      }
+    }
+
+    function stopGalleryPlayback() {
+      const currentVid = galleryStage.querySelector("video");
+      if (currentVid) {
+        currentVid.pause();
+        return;
+      }
+      if (galleryStage.querySelector("iframe")) {
+        loadGalleryVideo(activeVideoIdx, false);
+      }
+    }
+
+    function renderPhotoGrid(filter = "all") {
+      visiblePhotos = filter === "all"
+        ? PROJECT_PHOTOS
+        : PROJECT_PHOTOS.filter((p) => p.category === filter);
+
+      photoGrid.innerHTML = "";
+      visiblePhotos.forEach((p, idx) => {
+        const card = document.createElement("figure");
+        card.className = "photo-card";
+        card.tabIndex = 0;
+        card.setAttribute("role", "button");
+        card.setAttribute("aria-label", `Expand ${p.title}`);
+        card.innerHTML = `
+          <div class="photo-thumb">
+            <img src="${p.src}" alt="${p.title}" loading="lazy" />
+            <span class="photo-zoom-tag">Expand ↗</span>
+          </div>
+          <figcaption class="photo-info">
+            <div class="photo-top">
+              <span class="photo-code">${p.code}</span>
+              <span class="photo-tag">${p.tag}</span>
+            </div>
+            <div class="photo-title">${p.title}</div>
+            <p class="photo-cap">${p.caption}</p>
+          </figcaption>
+        `;
+        card.addEventListener("click", () => openLightbox(idx));
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openLightbox(idx); }
+        });
+        photoGrid.appendChild(card);
+      });
+    }
+
+    function initMediaGallery() {
+      videoCountLabel.textContent = `${PROJECT_VIDEOS.length} ${PROJECT_VIDEOS.length === 1 ? "RECORDING" : "RECORDINGS"}`;
+      if (PROJECT_VIDEOS.length > 1) {
+        videoSwitcher.classList.add("multi");
+        PROJECT_VIDEOS.forEach((v, i) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "clip-btn";
+          btn.role = "tab";
+          btn.textContent = v.tab;
+          btn.addEventListener("pointerenter", warmYouTubeOrigin, { once: true });
+          btn.addEventListener("click", () => loadGalleryVideo(i, true));
+          videoSwitcher.appendChild(btn);
+        });
+      }
+      loadGalleryVideo(0, false);
+
+      photoFilterButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          photoFilterButtons.forEach((b) => {
+            const isActive = b === btn;
+            b.classList.toggle("active", isActive);
+            b.setAttribute("aria-selected", String(isActive));
+          });
+          renderPhotoGrid(btn.dataset.filter);
+        });
+      });
+
+      renderPhotoGrid("all");
+    }
+
+    function renderLightbox() {
+      const p = visiblePhotos[activePhotoIdx];
+      if (!p) return;
+      lightboxImg.src = p.src;
+      lightboxImg.alt = p.title;
+      lightboxTitle.textContent = `${p.code} · ${p.title}`;
+      lightboxCaption.textContent = p.caption;
+      lightboxCounter.textContent = `${activePhotoIdx + 1} / ${visiblePhotos.length}`;
+      const multi = visiblePhotos.length > 1;
+      btnLbPrev.style.display = multi ? "inline-block" : "none";
+      btnLbNext.style.display = multi ? "inline-block" : "none";
+    }
+
+    function openLightbox(idx) {
+      stopGalleryPlayback();
+      activePhotoIdx = idx;
+      renderLightbox();
+      lightboxModal.style.display = "flex";
+    }
+    function closeLightbox() {
+      lightboxModal.style.display = "none";
+    }
+
+    btnLbPrev.addEventListener("click", () => {
+      activePhotoIdx = (activePhotoIdx - 1 + visiblePhotos.length) % visiblePhotos.length;
+      renderLightbox();
+    });
+    btnLbNext.addEventListener("click", () => {
+      activePhotoIdx = (activePhotoIdx + 1) % visiblePhotos.length;
+      renderLightbox();
+    });
+    document.getElementById("btn-lb-close").addEventListener("click", closeLightbox);
+    lightboxModal.addEventListener("click", (e) => {
+      if (e.target === lightboxModal) closeLightbox();
+    });
+
+    initMediaGallery();
+
+    // =========================================================================
+    // MINDAR & LIVE 3D DIGITAL TWIN CONTROLS
+    // =========================================================================
     const sceneEl = document.querySelector("a-scene");
     const targetEntity = document.getElementById("target-entity");
     const cellRoot = document.getElementById("cell-root");
     const portfolio = document.getElementById("portfolio");
     const statusEl = document.getElementById("status");
     const fallbackModal = document.getElementById("fallback-modal");
-    const fallbackVideo = document.getElementById("fallbackVideo");
+    const modalStage = document.getElementById("modal-stage");
+    const modalVideoTitle = document.getElementById("modal-video-title");
     const btnStart = document.getElementById("btn-start");
     const navArBtn = document.getElementById("nav-ar-btn");
     const btnEstop = document.getElementById("btn-estop");
@@ -836,8 +1518,8 @@
     let arStarted = false;
     let deskMode = false;
 
-    // --- Seamless Showcase <-> Live 3D AR Switching ---
     function launchOrResumeAR() {
+      stopGalleryPlayback();
       portfolio.style.display = "none";
       if (arStarted) return;
 
@@ -878,7 +1560,6 @@
       statusEl.style.color = "#B91C1C";
     });
 
-    // --- Live PLC HMI Controls ---
     function updateStatus() {
       const PLC = window.PLC;
       if (PLC.eStop) {
@@ -945,30 +1626,45 @@
     tabCore.addEventListener("click", () => setIoTab(false));
     tabFull.addEventListener("click", () => setIoTab(true));
 
-    // --- Lazy-Loaded Video Theater Modal ---
-    function openVideoModal() {
-      if (!fallbackVideo.src) fallbackVideo.src = fallbackVideo.dataset.src;
+    // --- Theater Video Modal (Unlisted YouTube + Local MP4) ---
+    function openVideoModal(videoItem = PROJECT_VIDEOS[activeVideoIdx]) {
+      stopGalleryPlayback();
+      modalStage.innerHTML = "";
+      modalVideoTitle.textContent = videoItem.title;
+      if (videoItem.type === "youtube") {
+        const ytId = extractYouTubeId(videoItem.youtube);
+        if (ytId) modalStage.appendChild(createYouTubeIframe(ytId, videoItem.title));
+      } else {
+        modalStage.appendChild(createLocalVideo(videoItem.src, videoItem.poster, true));
+      }
       fallbackModal.style.display = "flex";
-      fallbackVideo.play().catch(() => {});
     }
     function closeVideoModal() {
-      fallbackVideo.pause();
+      modalStage.innerHTML = "";
       fallbackModal.style.display = "none";
     }
 
-    document.getElementById("btn-fallback").addEventListener("click", openVideoModal);
-    document.getElementById("btn-start-fallback").addEventListener("click", openVideoModal);
+    document.getElementById("btn-fallback").addEventListener("click", () => openVideoModal(PROJECT_VIDEOS[0]));
+    document.getElementById("btn-start-fallback").addEventListener("click", () => openVideoModal(PROJECT_VIDEOS[0]));
+    document.getElementById("btn-video-theater").addEventListener("click", () => openVideoModal(PROJECT_VIDEOS[activeVideoIdx]));
     const platePlay = document.getElementById("btn-plate-play");
-    platePlay.addEventListener("click", openVideoModal);
+    platePlay.addEventListener("click", () => openVideoModal(PROJECT_VIDEOS[0]));
     platePlay.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openVideoModal(); }
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openVideoModal(PROJECT_VIDEOS[0]); }
     });
     document.getElementById("btn-close-fallback").addEventListener("click", closeVideoModal);
     fallbackModal.addEventListener("click", (e) => {
       if (e.target === fallbackModal) closeVideoModal();
     });
+
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && fallbackModal.style.display === "flex") closeVideoModal();
+      if (e.key === "Escape") {
+        if (fallbackModal.style.display === "flex") closeVideoModal();
+        if (lightboxModal.style.display === "flex") closeLightbox();
+      } else if (lightboxModal.style.display === "flex" && visiblePhotos.length > 1) {
+        if (e.key === "ArrowLeft") btnLbPrev.click();
+        if (e.key === "ArrowRight") btnLbNext.click();
+      }
     });
 
     // --- One-Click Copy Email ---
