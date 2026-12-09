@@ -120,3 +120,16 @@ project-c-webar/
 ├── demo.mp4                    # 25-second split-screen Modbus simulation preview
 ├── Factory IO PICs/            # 8 plant layout & HMI switchboard state captures
 └── Open PLC Editor PICs/       # 9 live ladder debugger captures (Run / Stop / E-Stop)
+```
+
+---
+
+## Author & Academic Supervision
+
+**Engineered by:** Yousif Mohamed Elsayed (`3baid`) — B.Sc. Mechatronics Engineering, The Egyptian Russian University (ERU)  
+**Course:** MEN404 — Programmable Logic Control  
+**Under Supervision Of:** Dr. Mohamed Fawzy *(Course Instructor)* · Eng. Rawda *(Teaching Assistant)* · Eng. Roida *(Teaching Assistant)* · Eng. Manar *(Teaching Assistant)*
+
+[![GitHub](https://img.shields.io/badge/GitHub-Yousif--Ebaid-111111?style=flat-square&logo=github)](https://github.com/Yousif-Ebaid)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-yousif--ebaid-0A66C2?style=flat-square&logo=linkedin)](https://www.linkedin.com/in/yousif-ebaid)
+[![Email](https://img.shields.io/badge/Email-yousif.ebaid%40gmail.com-B91C1C?style=flat-square&logo=gmail&logoColor=white)](mailto:yousif.ebaid@gmail.com)
