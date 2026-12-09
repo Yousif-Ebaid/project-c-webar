@@ -120,7 +120,7 @@ project-c-webar/
 ├── target.png                  # High-contrast 3D workcell AR tracking target
 ├── demo.mp4                    # 25-second split-screen Modbus simulation preview
 ├── Factory IO PICs/            # 8 plant layout & HMI switchboard state captures
-└── Open PLC Editor PICs/       # 9 live ladder debugger captures (Run / Stop / E-Stop)
+├── Open PLC Editor PICs/       # 9 live ladder debugger captures (Run / Stop / E-Stop)
 ├── Project_C_Technical_Report.pdf  # 12-page MEN404 technical report & schematics
 ```
 
