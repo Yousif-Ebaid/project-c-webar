@@ -15,11 +15,12 @@
 <p>
   <a href="https://yousif-ebaid.github.io/project-c-webar/"><strong>Open Live Portal & 3D WebAR ↗</strong></a>
   &nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="./Project_C_Technical_Report.pdf"><strong>Read Technical Report (PDF) ↗</strong></a>
+  &nbsp;&nbsp;·&nbsp;&nbsp;
   <a href="https://youtu.be/f2tGtGww-aY"><strong>Watch Factory I/O Run (HD) ↗</strong></a>
   &nbsp;&nbsp;·&nbsp;&nbsp;
   <a href="https://youtu.be/dYeQIccTY1w"><strong>Watch OpenPLC Live Ladder (HD) ↗</strong></a>
 </p>
-
 </div>
 
 ---
